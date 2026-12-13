@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070B0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FinPulse — Финансовый пульт Даниила</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+  <link href="https://fonts.bunny.net/css?family=unbounded:500,600,700|golos-text:400,500,600,700|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #070B0A;
+      --bg-surface: #0D1412;
+      --bg-surface-2: #121C19;
+      --bg-elevated: #172420;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(52, 211, 153, 0.30);
+      --text-primary: #F2F7F5;
+      --text-secondary: #98ADA6;
+      --text-muted: #627770;
+      --accent-emerald: #10B981;
+      --accent-mint: #34D399;
+      --accent-amber: #F59E0B;
+      --accent-rose: #F43F5E;
+      --accent-sky: #38BDF8;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --font-display: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(920px 440px at 50% -80px, rgba(16, 185, 129, 0.16), transparent 68%),
+        radial-gradient(600px 360px at 88% 12%, rgba(56, 189, 248, 0.06), transparent 65%);
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(92px + var(--safe-bottom));
+    }
+    @media (min-width: 900px) { .app-shell { padding: 20px 32px 64px; } }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .display { font-family: var(--font-display); letter-spacing: -0.02em; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(13, 20, 18, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      position: sticky;
+      top: calc(10px + var(--safe-top));
+      z-index: 50;
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(16,185,129,0.05));
+      border: 1px solid var(--border-strong);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2); color: var(--text-secondary); white-space: nowrap;
+    }
+    .mode-pill.owner { border-color: rgba(16,185,129,0.38); background: rgba(16,185,129,0.12); color: var(--accent-mint); }
+    .mode-pill.guest { border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.10); color: var(--accent-sky); }
+    @media (max-width: 520px) { .mode-pill { display: none; } }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .nav-tabs {
+      display: none; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.03); padding: 4px;
+      border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
+    }
+    @media (min-width: 960px) { .nav-tabs { display: flex; } }
+    .nav-tab {
+      appearance: none; border: none; background: transparent; color: var(--text-secondary);
+      font-family: var(--font-body); font-size: 13px; font-weight: 500;
+      padding: 8px 14px; border-radius: var(--radius-pill); cursor: pointer;
+      transition: background 0.18s, color 0.18s; min-height: 36px;
+    }
+    .nav-tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .nav-tab.active { background: var(--accent-emerald); color: #04130E; font-weight: 600; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .sync-status { font-size: 11px; color: var(--text-muted); }
+
+    /* Buttons */
+    .btn {
+      appearance: none; border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2); color: var(--text-primary);
+      font-family: var(--font-body); font-size: 13px; font-weight: 600;
+      padding: 9px 14px; border-radius: var(--radius-pill); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 40px; transition: transform 0.12s, background 0.18s, border-color 0.18s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-elevated); border-color: rgba(255,255,255,0.18); }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible { outline: 2px solid var(--accent-mint); outline-offset: 2px; }
+    .btn-primary { background: var(--accent-emerald); border-color: var(--accent-emerald); color: #04130E; }
+    .btn-primary:hover { background: var(--accent-mint); border-color: var(--accent-mint); }
+    .btn-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #FBBF24; }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+    .btn-danger { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.32); color: #FB7185; }
+    .btn-sm { padding: 6px 12px; min-height: 36px; font-size: 12px; }
+    .btn-icon { width: 40px; padding: 0; }
+    .hide-mobile { display: none; }
+    @media (min-width: 720px) { .hide-mobile { display: inline-flex; } }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      position: fixed; left: 12px; right: 12px; bottom: calc(10px + var(--safe-bottom));
+      z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 6px; background: rgba(13, 20, 18, 0.94);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle); border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.65);
+    }
+    @media (min-width: 960px) { .mobile-dock { display: none; } }
+    .dock-btn {
+      appearance: none; border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 7px 2px; border-radius: 14px; font-size: 10px; font-weight: 600;
+      cursor: pointer; min-height: 48px;
+    }
+    .dock-btn.active { background: rgba(16, 185, 129, 0.14); color: var(--accent-mint); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .card-glow {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--bg-surface) 60%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.35fr 1fr; } }
+
+    .hero-label {
+      font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent-mint); display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .hero-amount {
+      font-family: var(--font-display); font-size: clamp(28px, 5vw, 46px);
+      font-weight: 700; line-height: 1.08; margin: 0 0 10px; font-variant-numeric: tabular-nums;
+    }
+    .hero-sub { color: var(--text-secondary); font-size: 14px; margin: 0 0 16px; }
+
+    .autopilot-banner {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: var(--radius-pill);
+      background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.28);
+      color: var(--accent-mint); font-size: 12px; font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .progress-track { height: 10px; background: rgba(255,255,255,0.06); border-radius: var(--radius-pill); overflow: hidden; margin-bottom: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-emerald), var(--accent-mint)); border-radius: var(--radius-pill); transition: width 0.45s cubic-bezier(.22,1,.36,1); }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+    @media (min-width: 640px) { .kpi-strip { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-tile { background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; }
+    .kpi-tile-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+    .kpi-tile-val { font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: var(--text-primary); }
+    .kpi-tile-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .val-rose { color: #FB7185; }
+    .val-mint { color: var(--accent-mint); }
+    .val-amber { color: #FBBF24; }
+    .val-sky { color: var(--accent-sky); }
+
+    /* Interactive Share Diagram Card */
+    .diagram-card {
+      margin-bottom: 18px;
+    }
+    .diagram-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (min-width: 980px) {
+      .diagram-layout { grid-template-columns: 1.15fr 1fr; }
+    }
+
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (min-width: 600px) {
+      .donut-wrap { grid-template-columns: 280px 1fr; }
+    }
+    .donut-svg-box {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 28px;
+    }
+    .donut-seg {
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, stroke-width 0.2s;
+      transform-origin: 130px 130px;
+    }
+    .donut-seg:hover { opacity: 0.92; }
+    .donut-seg.selected { stroke-width: 34; filter: drop-shadow(0 0 12px rgba(52,211,153,0.4)); }
+
+    .legend-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-size: 13px;
+    }
+    .legend-row:hover { background: rgba(255,255,255,0.05); }
+    .legend-row.selected {
+      background: rgba(16,185,129,0.12);
+      border-color: var(--border-strong);
+    }
+    .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .legend-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+
+    /* Proportional Blocks (Treemap-style interactive bars) */
+    .prop-blocks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .prop-tile {
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 82px;
+      min-width: 125px;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .prop-tile:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.28); }
+    .prop-tile.selected {
+      border-color: var(--accent-mint);
+      box-shadow: 0 0 0 2px rgba(52,211,153,0.35);
+    }
+
+    /* Live Interactive Inspector Panel next to Diagram */
+    .inspector-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .chip-btn {
+      appearance: none;
+      border: 1px solid rgba(16,185,129,0.32);
+      background: rgba(16,185,129,0.08);
+      color: var(--accent-mint);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .chip-btn:hover { background: rgba(16,185,129,0.20); }
+    .chip-btn:active { transform: scale(0.96); }
+
+    /* Target Strike Card */
+    .strike-box { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .strike-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.3); color: #FDA4AF; width: fit-content;
+    }
+    .strike-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 4px 0; }
+    .strike-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(0,0,0,0.24); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px;
+    }
+    .strike-stat-k { font-size: 11px; color: var(--text-muted); }
+    .strike-stat-v { font-family: var(--font-mono); font-size: 14px; font-weight: 600; margin-top: 2px; }
+
+    /* Simulator & Chart */
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (min-width: 1024px) { .sim-grid { grid-template-columns: 380px 1fr; } }
+
+    .seg-control {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+      padding: 4px; border-radius: var(--radius-pill); margin-bottom: 14px;
+    }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; color: var(--text-secondary);
+      padding: 8px 10px; border-radius: var(--radius-pill); font-family: var(--font-body);
+      font-size: 12px; font-weight: 600; cursor: pointer; min-height: 36px;
+    }
+    .seg-btn.active { background: var(--accent-emerald); color: #04130E; }
+
+    .range-wrap { margin: 12px 0 16px; }
+    .range-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); outline: none; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent-mint); border: 3px solid #070B0A; box-shadow: 0 0 0 2px var(--accent-emerald); cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); margin-bottom: 14px; cursor: pointer;
+    }
+    .switch { width: 44px; height: 24px; border-radius: 99px; background: rgba(255,255,255,0.14); position: relative; flex-shrink: 0; transition: background 0.2s; }
+    .switch.on { background: var(--accent-emerald); }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .switch.on::after { transform: translateX(20px); }
+
+    .sim-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sim-box { background: rgba(0,0,0,0.22); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; }
+
+    /* Milestones */
+    .milestones-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+    @media (min-width: 768px) { .milestones-grid { grid-template-columns: repeat(3, 1fr); } }
+    .milestone-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .milestone-tag { font-size: 11px; font-weight: 600; color: var(--accent-mint); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Debts Grid */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      appearance: none; border: 1px solid var(--border-subtle); background: var(--bg-surface-2);
+      color: var(--text-secondary); padding: 7px 13px; border-radius: var(--radius-pill);
+      font-size: 12px; font-weight: 600; cursor: pointer; min-height: 36px;
+    }
+    .pill.active { background: rgba(16,185,129,0.16); border-color: var(--border-strong); color: var(--accent-mint); }
+
+    .debts-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 900px) { .debts-grid { grid-template-columns: repeat(2, 1fr); } }
+    .debt-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .debt-card.priority-1 { border-color: rgba(244, 63, 94, 0.45); }
+    .debt-card.paid-done { opacity: 0.5; }
+    .debt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .debt-name { font-weight: 700; font-size: 15px; }
+    .debt-holder { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .debt-rate { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: var(--radius-pill); white-space: nowrap; border: 1px solid var(--border-subtle); background: var(--bg-surface-2); }
+    .rate-high { color: #FB7185; border-color: rgba(244,63,94,0.35); background: rgba(244,63,94,0.10); }
+    .rate-mid { color: #FBBF24; border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.10); }
+    .rate-zero { color: var(--accent-mint); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.08); }
+    .debt-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 10px 12px; }
+    .dm-k { font-size: 11px; color: var(--text-muted); }
+    .dm-v { font-family: var(--font-mono); font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .debt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+    /* Calendar */
+    .cal-grid-card { margin-bottom: 16px; }
+    .cal-head-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .cal-matrix { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-cell {
+      min-height: 62px; padding: 6px; border-radius: 12px;
+      background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    @media (min-width: 720px) { .cal-cell { min-height: 78px; padding: 8px; } }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell:not(.empty):hover { border-color: rgba(255,255,255,0.22); }
+    .cal-cell.today { border-color: var(--accent-mint); box-shadow: inset 0 0 0 1px rgba(52,211,153,0.45); }
+    .cal-cell.selected { background: rgba(16,185,129,0.14); border-color: var(--accent-mint); }
+    .cal-cell.has-events { background: rgba(255,255,255,0.035); }
+    .cal-cell-num { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; }
+    .cal-cell.today .cal-cell-num { color: var(--accent-mint); }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+    .cal-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .cal-cell-sum { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-primary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-day-detail { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(0,0,0,0.24); border: 1px solid var(--border-strong); }
+    .cal-list { display: flex; flex-direction: column; gap: 10px; }
+    .cal-row {
+      display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px;
+      padding: 14px 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    }
+    .cal-row.done { border-color: rgba(16,185,129,0.28); background: rgba(16,185,129,0.05); }
+    .cal-row.upcoming { border-color: rgba(56,189,248,0.26); }
+    .cal-row.rent { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.05); }
+    .cal-day { text-align: center; padding: 8px 6px; border-radius: 12px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); }
+    .cal-day-num { font-family: var(--font-mono); font-size: 18px; font-weight: 700; line-height: 1.1; }
+    .cal-day-sub { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Forms & Modal */
+    .input {
+      width: 100%; background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+      color: var(--text-primary); font-family: var(--font-body); font-size: 16px;
+      padding: 11px 14px; border-radius: 12px; outline: none;
+    }
+    .input:focus { border-color: var(--accent-mint); }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .form-grid-2 { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 6, 5, 0.78); backdrop-filter: blur(8px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: 0; }
+
+    .toast {
+      position: fixed; top: calc(74px + var(--safe-top)); right: 16px; z-index: 120;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-primary);
+      padding: 12px 16px; border-radius: 14px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.5); transform: translateY(-16px); opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 12px; height: 4px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">FinPulse</div>
+          <div class="sync-status" id="syncStatus">Загрузка...</div>
+        </div>
+        <span class="mode-pill" id="modeBadge"><span class="dot"></span><span id="modeText">Загрузка</span></span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Разделы">
+        <button class="nav-tab active" data-tab="overview">Диаграмма и Лавина</button>
+        <button class="nav-tab" data-tab="debts">Все долги</button>
+        <button class="nav-tab" data-tab="calendar">Авто-график</button>
+        <button class="nav-tab" data-tab="expenses">Расходы</button>
+        <button class="nav-tab" data-tab="history">История</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-sm hide-mobile" id="btnShare" title="Гостевая ссылка">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Поделиться
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnQuickPay" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Досрочка
+        </button>
+        <button class="btn btn-sm btn-icon" id="btnSettings" title="Настройки и бэкап" aria-label="Настройки">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: OVERVIEW, INTERACTIVE DIAGRAM & AVALANCHE -->
+    <section class="section active" id="tab-overview">
+      <div class="hero-grid">
+        <div class="card card-glow">
+          <div class="autopilot-banner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+            Автопилот графика включён • Плановые платежи и проценты считаются автоматически
+          </div>
+          <div class="hero-label">Общий остаток долгов на сегодня</div>
+          <h1 class="hero-amount" id="heroTotalDebt">—</h1>
+          <p class="hero-sub" id="heroSubline">Считаем...</p>
+
+          <div class="progress-track"><div class="progress-fill" id="heroProgressFill" style="width:0%"></div></div>
+          <div class="progress-meta">
+            <span id="heroProgressText">Погашено 0%</span>
+            <span id="heroFreedomDate" class="mono val-mint">Свобода: —</span>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <div class="kpi-tile-label">Авто-платежи / мес</div>
+              <div class="kpi-tile-val" id="kpiDebtMonthly">—</div>
+              <div class="kpi-tile-sub">идут по графику</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile-label">Фикс с арендой</div>
+              <div class="kpi-tile-val val-amber" id="kpiFixedTotal">—</div>
+              <div class="kpi-tile-sub" id="kpiRentSub">аренда + долги</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile-label">Сгорает процентов</div>
+              <div class="kpi-tile-val val-rose" id="kpiBurnMonth">—</div>
+              <div class="kpi-tile-sub" id="kpiBurnDay">— ₽ / день</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile-label">Активных долгов</div>
+              <div class="kpi-tile-val val-sky" id="kpiActiveCount">—</div>
+              <div class="kpi-tile-sub" id="kpiSplitSub">банки / личные</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target #1 Strike Card -->
+        <div class="card strike-box">
+          <div>
+            <div class="strike-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Цель №1 для досрочного удара (Лавина)
+            </div>
+            <div class="strike-title" id="strikeName">—</div>
+            <div style="font-size:13px; color:var(--text-secondary);" id="strikeDesc">—</div>
+          </div>
+
+          <div class="strike-stats">
+            <div>
+              <div class="strike-stat-k">Остаток</div>
+              <div class="strike-stat-v" id="strikeBalance">—</div>
+            </div>
+            <div>
+              <div class="strike-stat-k">Ставка / ROI</div>
+              <div class="strike-stat-v val-rose" id="strikeRate">—</div>
+            </div>
+            <div>
+              <div class="strike-stat-k">Сгорает/мес</div>
+              <div class="strike-stat-v val-amber" id="strikeBurn">—</div>
+            </div>
+          </div>
+
+          <div style="font-size:12px; color:var(--text-secondary); background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.22); border-radius:12px; padding:10px 12px;" id="strikeRoiTip"></div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" id="btnStrikeExtra">Ударить досрочкой в цель №1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE PROPORTIONAL DEBT DIAGRAM -->
+      <div class="card diagram-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <div>
+            <h2 class="display" style="font-size:17px; margin:0 0 3px;">Живая структура долгов (доли %)</h2>
+            <div style="font-size:13px; color:var(--text-secondary);">Нажми на любой сектор или блок — справа откроется пульт досрочного удара, и диаграмма перестроится вживую</div>
+          </div>
+          <div class="seg-control" style="margin:0; width:230px;">
+            <button class="seg-btn active" id="viewDonut">Кольцо %</button>
+            <button class="seg-btn" id="viewBlocks">Блоки %</button>
+          </div>
+        </div>
+
+        <div class="diagram-layout">
+          <div id="diagramVisualArea"></div>
+          <div class="inspector-box" id="diagramInspector"></div>
+        </div>
+      </div>
+
+      <!-- Upcoming Cashflow Relief Milestones -->
+      <div class="milestones-grid" id="milestonesGrid"></div>
+
+      <!-- Interactive Simulator & Trajectory Chart -->
+      <div class="sim-grid">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 class="display" style="font-size:16px; margin:0;">Симулятор ускорения</h2>
+            <span class="mono" style="font-size:11px; color:var(--accent-mint);">LIVE ROI</span>
+          </div>
+
+          <div class="seg-control">
+            <button class="seg-btn active" id="stratAvalanche">Лавина (Макс ROI)</button>
+            <button class="seg-btn" id="stratSnowball">Снежный ком</button>
+          </div>
+
+          <div class="range-wrap">
+            <div class="range-head">
+              <span style="font-size:13px; color:var(--text-secondary);">Досрочка сверх графика / мес</span>
+              <span class="mono val-mint" style="font-size:17px; font-weight:700;" id="simExtraVal">+30 000 ₽</span>
+            </div>
+            <input type="range" id="simExtraRange" min="0" max="200000" step="5000" value="30000" />
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:4px;">
+              <span>0 ₽</span><span>50 000 ₽</span><span>100 000 ₽</span><span>200 000 ₽</span>
+            </div>
+          </div>
+
+          <div class="toggle-row" id="toggleRollRow" role="switch" aria-checked="true" tabindex="0">
+            <div>
+              <div style="font-size:13px; font-weight:600;">Перебрасывать закрытые платежи</div>
+              <div style="font-size:11px; color:var(--text-muted);">Закрылся кредит → его платёж усиливает Лавину</div>
+            </div>
+            <div class="switch on" id="rollSwitch"></div>
+          </div>
+
+          <div class="sim-summary">
+            <div class="sim-box">
+              <div class="kpi-tile-label">Срок до 0 ₽</div>
+              <div class="kpi-tile-val val-mint" id="simMonths">—</div>
+              <div class="kpi-tile-sub" id="simEndDate">—</div>
+            </div>
+            <div class="sim-box">
+              <div class="kpi-tile-label">Переплата %</div>
+              <div class="kpi-tile-val val-amber" id="simInterest">—</div>
+              <div class="kpi-tile-sub" id="simVsOther">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h2 class="display" style="font-size:16px; margin:0;">Траектория обнуления долгов</h2>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#34D399;"></span>Лавина (выгоднее)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#F59E0B;"></span>Снежный ком</span>
+            </div>
+          </div>
+          <div id="chartContainer"></div>
+          <div id="chartOrderList" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALL DEBTS -->
+    <section class="section" id="tab-debts">
+      <div class="toolbar">
+        <div class="filter-pills" id="debtFilters">
+          <button class="pill active" data-filter="all">Все (15)</button>
+          <button class="pill" data-filter="bank">Банки</button>
+          <button class="pill" data-filter="personal">Личные</button>
+          <button class="pill" data-filter="interest">С процентами</button>
+          <button class="pill" data-filter="zero">Без %</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="pill" id="btnSortDebts">Сортировка: по ставке %</button>
+          <button class="btn btn-primary btn-sm" id="btnAddDebt" style="display:none;">+ Новый долг</button>
+        </div>
+      </div>
+      <div class="debts-grid" id="debtsGrid"></div>
+    </section>
+
+    <!-- TAB 3: AUTO SCHEDULE & VISUAL CALENDAR -->
+    <section class="section" id="tab-calendar">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="hero-label" style="margin-bottom:4px;">Полный автопилот без просрочек</div>
+        <div class="display" style="font-size:20px;" id="calSummaryTitle">—</div>
+        <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;" id="calSummarySub">—</div>
+      </div>
+
+      <div class="card cal-grid-card">
+        <div class="cal-head-bar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-sm btn-icon" id="calPrevMonth" aria-label="Предыдущий месяц">‹</button>
+            <h2 class="display" style="font-size:16px; margin:0; min-width:165px; text-align:center;" id="calMonthTitle">—</h2>
+            <button class="btn btn-sm btn-icon" id="calNextMonth" aria-label="Следующий месяц">›</button>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="cal-dot" style="background:#38BDF8;"></span>Кредиты и карты (17, 19, 21)</span>
+            <span class="legend-item"><span class="cal-dot" style="background:#A855F7;"></span>СберКарта (посл. день мес.)</span>
+            <span class="legend-item"><span class="cal-dot" style="background:#F59E0B;"></span>Обязательные траты</span>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+        </div>
+        <div class="cal-matrix" id="calMatrix"></div>
+        <div id="calDayDetail"></div>
+      </div>
+
+      <div class="cal-list" id="calendarList"></div>
+    </section>
+
+    <!-- TAB 4: EXPENSES -->
+    <section class="section" id="tab-expenses">
+      <div class="hero-grid" style="margin-bottom:16px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 class="display" style="font-size:16px; margin:0;">Обязательные расходы (аренда и база)</h2>
+            <button class="btn btn-sm" id="btnAddFixed" style="display:none;">+ Добавить</button>
+          </div>
+          <div id="fixedExpensesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="display" style="font-size:16px; margin:0 0 12px;">Быстрый учёт трат и утечек</h2>
+          <div id="expenseFormWrap">
+            <div class="form-grid form-grid-2" style="margin-bottom:10px;">
+              <div class="field"><label>Сумма (₽)</label><input type="number" class="input mono" id="expAmount" placeholder="1500" /></div>
+              <div class="field"><label>Описание</label><input type="text" class="input" id="expTitle" placeholder="Кофе, такси, продукты..." /></div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Категория</label>
+              <div class="cat-pills" id="expCatPills">
+                <button type="button" class="pill active" data-cat="Еда и продукты">Еда</button>
+                <button type="button" class="pill" data-cat="Кафе и доставка">Кафе/доставка</button>
+                <button type="button" class="pill" data-cat="Такси и транспорт">Транспорт</button>
+                <button type="button" class="pill" data-cat="Подписки и связь">Подписки</button>
+                <button type="button" class="pill" data-cat="Работа и кабинет">Работа</button>
+                <button type="button" class="pill" data-cat="Импульсивное">Утечка</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" id="btnSaveExpense">Записать трату</button>
+          </div>
+          <div id="expenseGuestNote" style="display:none; font-size:13px; color:var(--text-secondary);">
+            В гостевом режиме отображается только просмотр. Добавлять траты может владелец пульта.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 class="display" style="font-size:16px; margin:0;">Структура личных трат</h2>
+          <span class="mono val-amber" id="expTotalSum">0 ₽</span>
+        </div>
+        <div id="expensesBreakdown"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HISTORY -->
+    <section class="section" id="tab-history">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 class="display" style="font-size:16px; margin:0;">История авто-платежей и досрочек</h2>
+          <button class="btn btn-sm" id="btnExportCsv">Скачать CSV</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-dock" aria-label="Мобильная навигация">
+    <button class="dock-btn active" data-tab="overview">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      <span>Диаграмма</span>
+    </button>
+    <button class="dock-btn" data-tab="debts">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Долги</span>
+    </button>
+    <button class="dock-btn" data-tab="calendar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>График</span>
+    </button>
+    <button class="dock-btn" data-tab="expenses">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Траты</span>
+    </button>
+    <button class="dock-btn" data-tab="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>История</span>
+    </button>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Действие</h3>
+        <button class="btn btn-sm btn-icon" id="modalClose" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const EMBEDDED_SEED = null;
+
+    // Distinct harmonious studio palette for chart slices
+    const SLICE_COLORS = [
+      '#10B981', '#38BDF8', '#F43F5E', '#F59E0B', '#A855F7',
+      '#14B8A6', '#FB7185', '#60A5FA', '#34D399', '#FBBF24',
+      '#C084FC', '#2DD4BF', '#818CF8', '#4ADE80', '#94A3B8'
+    ];
+
+    const state = {
+      data: null,
+      gistId: null,
+      token: null,
+      isOwner: false,
+      privacyMode: false,
+      activeTab: 'overview',
+      diagramView: 'donut', // 'donut' | 'blocks'
+      selectedDebtId: null,
+      debtFilter: 'all',
+      debtSort: 'rate',
+      simStrategy: 'avalanche',
+      simExtra: 30000,
+      simRoll: true,
+      selectedExpCat: 'Еда и продукты',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDay: new Date().getDate()
+    };
+
+    function daysInMonth(year, month) { return new Date(year, month + 1, 0).getDate(); }
+    function effectivePayDay(item, year, month) {
+      const dim = daysInMonth(year, month);
+      if (item.payLastDayOfMonth) return dim;
+      if (!item.payDay) return 0;
+      return Math.min(item.payDay, dim);
+    }
+
+    const fmt = (n) => Math.round(Number(n || 0)).toLocaleString('ru-RU') + ' ₽';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3400);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+
+    function initCredentials() {
+      const url = new URL(window.location.href);
+      const qGist = url.searchParams.get('g');
+      const qPrivacy = url.searchParams.get('privacy') === '1';
+      const qReadonly = url.searchParams.get('readonly') === '1';
+      state.privacyMode = qPrivacy;
+
+      if (window.location.hash && window.location.hash.includes('k=')) {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1));
+        const k = hashParams.get('k');
+        if (k) {
+          localStorage.setItem('finpulse_daniil_token', k);
+          if (qGist) localStorage.setItem('finpulse_daniil_gist', qGist);
+          history.replaceState(null, '', url.pathname + url.search);
+        }
+      }
+
+      state.gistId = qGist || localStorage.getItem('finpulse_daniil_gist') || null;
+      state.token = localStorage.getItem('finpulse_daniil_token') || null;
+      state.isOwner = Boolean(!qPrivacy && !qReadonly);
+    }
+
+    // AUTO-PILOT ENGINE: automatically advances all scheduled payments & compounding for any days passed!
+    function autoAdvanceSchedule(data) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const lastStr = data.lastAutoSyncDate || '2026-12-13';
+      if (todayStr <= lastStr) return 0;
+
+      const cur = new Date(lastStr + 'T12:00:00');
+      const end = new Date(todayStr + 'T12:00:00');
+      let autoCount = 0;
+
+      while (cur < end) {
+        cur.setDate(cur.getDate() + 1);
+        const day = cur.getDate();
+        const iso = cur.toISOString().slice(0, 10);
+
+        for (const d of data.debts) {
+          if (d.balance <= 0.5) continue;
+
+          // Monthly compounding on payDay (if enabled)
+          if (d.compounding && day === (d.payDay || 1) && d.rate > 0) {
+            const add = Math.round(d.balance * (d.rate / 100 / 12));
+            d.balance = Number((d.balance + add).toFixed(2));
+            data.paymentsLog.unshift({
+              id: 'auto_cmp_' + d.id + '_' + iso,
+              date: iso,
+              debtId: d.id,
+              debtName: d.name,
+              amount: -add,
+              type: 'compounding',
+              note: `Авто-начисление % (${d.rate}% годовых)`
+            });
+            autoCount++;
+          }
+
+          // Guaranteed on-time scheduled payment (prefer exact PDF schedule if present)
+          if (d.exactSchedule && d.exactSchedule.length) {
+            const match = d.exactSchedule.find(s => s.date === iso);
+            if (match) {
+              const monthlyInt = d.rate > 0 ? (d.balance * (d.rate / 100 / 12)) : 0;
+              const pmt = Math.min(d.balance + monthlyInt, match.amount);
+              const principalDrop = Math.max(0, Math.min(d.balance, pmt - monthlyInt));
+              d.balance = Math.max(0, Number((d.balance - principalDrop).toFixed(2)));
+              if (d.remainingMonths > 0) d.remainingMonths--;
+              data.paymentsLog.unshift({
+                id: 'auto_pmt_' + d.id + '_' + iso,
+                date: iso, debtId: d.id, debtName: d.name, amount: Number(pmt.toFixed(2)), type: 'auto',
+                note: d.rate > 0 ? `Авто-график PDF (в тело ${fmt(principalDrop)}, % ${fmt(monthlyInt)})` : 'Авто-график PDF'
+              });
+              autoCount++;
+            }
+          } else {
+            const targetDay = effectivePayDay(d, cur.getFullYear(), cur.getMonth());
+            if (d.monthlyPayment > 0 && targetDay === day) {
+              const monthlyInt = d.rate > 0 ? (d.balance * (d.rate / 100 / 12)) : 0;
+              const pmt = Math.min(d.balance + monthlyInt, d.monthlyPayment);
+              const principalDrop = Math.max(0, Math.min(d.balance, pmt - monthlyInt));
+              d.balance = Math.max(0, Number((d.balance - principalDrop).toFixed(2)));
+              if (d.remainingMonths > 0) d.remainingMonths--;
+              data.paymentsLog.unshift({
+                id: 'auto_pmt_' + d.id + '_' + iso,
+                date: iso, debtId: d.id, debtName: d.name, amount: Number(pmt.toFixed(2)), type: 'auto',
+                note: d.rate > 0 ? `Авто-график (в тело ${fmt(principalDrop)}, % ${fmt(monthlyInt)})` : 'Авто-график (в срок)'
+              });
+              autoCount++;
+            }
+          }
+        }
+      }
+
+      data.lastAutoSyncDate = todayStr;
+      return autoCount;
+    }
+
+    async function loadData() {
+      const syncEl = document.getElementById('syncStatus');
+      if (state.gistId) {
+        const localEdits = !state.token ? localStorage.getItem('finpulse_daniil_local_edits_' + state.gistId) : null;
+        if (localEdits) {
+          state.data = JSON.parse(localEdits);
+        } else {
+          try {
+            syncEl.textContent = 'Синхронизация...';
+            const headers = { 'Accept': 'application/vnd.github+json' };
+            if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+            const res = await fetch(`https://api.github.com/gists/${state.gistId}?t=${Date.now()}`, { headers, cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const gist = await res.json();
+            const fileObj = gist.files['finpulse_data.json'] || Object.values(gist.files)[0];
+            state.data = JSON.parse(fileObj.content);
+            localStorage.setItem('finpulse_daniil_cache_' + state.gistId, JSON.stringify(state.data));
+          } catch (err) {
+            const cached = localStorage.getItem('finpulse_daniil_cache_' + state.gistId);
+            if (cached) state.data = JSON.parse(cached);
+            else if (EMBEDDED_SEED) state.data = structuredClone(EMBEDDED_SEED);
+            else { syncEl.textContent = 'Ошибка загрузки'; return; }
+          }
+        }
+      } else if (EMBEDDED_SEED) {
+        const localSaved = localStorage.getItem('finpulse_daniil_local_data');
+        state.data = localSaved ? JSON.parse(localSaved) : structuredClone(EMBEDDED_SEED);
+      } else {
+        syncEl.textContent = 'Нет ссылки на базу';
+        return;
+      }
+
+      // Run autopilot for any days passed since last sync!
+      const autoProcessed = autoAdvanceSchedule(state.data);
+
+      state.simStrategy = state.data.strategy || 'avalanche';
+      state.simExtra = Number(state.data.extraMonthly ?? 30000);
+      state.simRoll = state.data.rollFreedPayments !== false;
+      document.getElementById('simExtraRange').value = state.simExtra;
+
+      // Default selected slice = highest share debt
+      const activeSorted = state.data.debts.filter(d => d.balance > 0.5).sort((a,b) => b.balance - a.balance);
+      state.selectedDebtId = activeSorted[0]?.id || null;
+
+      const dt = new Date(state.data.updatedAt || Date.now());
+      syncEl.textContent = 'Онлайн • ' + dt.toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+      renderAll();
+
+      if (autoProcessed > 0 && state.isOwner) {
+        await saveData(`Автопилот провёл ${autoProcessed} плановых операций по графику!`);
+      }
+    }
+
+    async function saveData(toastMsg) {
+      if (!state.isOwner || !state.data) return;
+      state.data.updatedAt = new Date().toISOString();
+      const syncEl = document.getElementById('syncStatus');
+
+      if (state.gistId && state.token) {
+        localStorage.setItem('finpulse_daniil_cache_' + state.gistId, JSON.stringify(state.data));
+        syncEl.textContent = 'Сохранение...';
+        try {
+          const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
+            method: 'PATCH',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': 'Bearer ' + state.token,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              files: { 'finpulse_data.json': { content: JSON.stringify(state.data, null, 2) } }
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          syncEl.textContent = 'Сохранено ' + new Date().toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+          if (toastMsg) showToast(toastMsg);
+        } catch (err) {
+          syncEl.textContent = 'Ошибка облака';
+          showToast('Сохранено локально, ошибка облака: ' + err.message);
+        }
+      } else {
+        if (state.gistId) localStorage.setItem('finpulse_daniil_local_edits_' + state.gistId, JSON.stringify(state.data));
+        localStorage.setItem('finpulse_daniil_local_data', JSON.stringify(state.data));
+        syncEl.textContent = 'Сохранено на устройстве';
+        if (toastMsg) showToast(toastMsg);
+      }
+    }
+
+    function displayDebtName(d, idx) {
+      if (!state.privacyMode) return d.name;
+      return d.category === 'bank' ? `Банковский кредит #${idx + 1}` : `Личный долг #${idx + 1}`;
+    }
+    function displayHolder(d) {
+      if (!state.privacyMode) return d.holder || '';
+      return d.category === 'bank' ? 'Банк' : 'Частный займ';
+    }
+
+    function runSimulation(debts, extraMonthly, strategy, rollFreed) {
+      const items = debts.map(d => ({
+        id: d.id, name: d.name,
+        balance: Math.max(0, Number(d.balance || 0)),
+        monthlyPayment: Math.max(0, Number(d.monthlyPayment || 0)),
+        rate: Math.max(0, Number(d.rate || 0))
+      }));
+      const baseBudget = items.filter(d => d.balance > 0.5).reduce((s, d) => s + d.monthlyPayment, 0);
+      const totalBudget = baseBudget + Math.max(0, Number(extraMonthly || 0));
+      let totalInterest = 0;
+      const series = [{ month: 0, total: items.reduce((s, d) => s + d.balance, 0) }];
+      const closedOrder = [];
+      let month = 0;
+
+      while (month < 120) {
+        const active = items.filter(d => d.balance > 0.5);
+        if (!active.length) break;
+        month++;
+
+        for (const d of active) {
+          if (d.rate > 0) {
+            const mi = d.balance * (d.rate / 100 / 12);
+            d.balance += mi;
+            totalInterest += mi;
+          }
+        }
+        let spent = 0;
+        for (const d of active) {
+          const pmt = Math.min(d.balance, d.monthlyPayment);
+          d.balance -= pmt;
+          spent += pmt;
+          if (d.balance <= 0.5) {
+            d.balance = 0;
+            if (!closedOrder.find(c => c.id === d.id)) closedOrder.push({ id: d.id, name: d.name, month });
+          }
+        }
+        let pool = rollFreed ? Math.max(0, totalBudget - spent) : Math.max(0, Number(extraMonthly || 0));
+        while (pool > 1) {
+          const rem = items.filter(d => d.balance > 0.5);
+          if (!rem.length) break;
+          rem.sort((a, b) => strategy === 'avalanche' ? ((b.rate - a.rate) || (a.balance - b.balance)) : ((a.balance - b.balance) || (b.rate - a.rate)));
+          const target = rem[0];
+          const pay = Math.min(target.balance, pool);
+          target.balance -= pay;
+          pool -= pay;
+          if (target.balance <= 0.5) {
+            target.balance = 0;
+            if (!closedOrder.find(c => c.id === target.id)) closedOrder.push({ id: target.id, name: target.name, month });
+          }
+        }
+        series.push({ month, total: items.reduce((s, d) => s + d.balance, 0) });
+      }
+      const endDate = new Date();
+      endDate.setMonth(endDate.getMonth() + month);
+      return { months: month, totalInterest: Math.round(totalInterest), series, closedOrder, endDate };
+    }
+
+    // Apply extra payment directly (used by diagram chips, target card, and modal)
+    window.applyExtraPayment = async function(debtId, amount, note) {
+      if (!state.isOwner) return;
+      const d = state.data.debts.find(x => x.id === debtId);
+      const val = Math.max(0, Number(amount || 0));
+      if (!d || !val) return;
+      const actual = Math.min(d.balance, val);
+      d.balance = Math.max(0, Number((d.balance - actual).toFixed(2)));
+      state.data.paymentsLog.unshift({
+        id: 'extra_' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        debtId: d.id,
+        debtName: d.name,
+        amount: Number(actual.toFixed(2)),
+        type: 'extra',
+        note: note || 'Досрочный удар'
+      });
+      if (d.balance <= 0.5) {
+        const nextActive = state.data.debts.filter(x => x.balance > 0.5).sort((a,b) => b.balance - a.balance)[0];
+        state.selectedDebtId = nextActive ? nextActive.id : null;
+      }
+      renderAll();
+      const savedYear = d.rate > 0 ? ` Экономия %: ${fmt(actual * d.rate / 100)}/год!` : '';
+      await saveData(`Досрочка -${fmt(actual)} внесена!${savedYear}`);
+    };
+
+    window.selectDiagramDebt = function(debtId) {
+      state.selectedDebtId = debtId;
+      renderDiagram();
+    };
+
+    function renderAll() {
+      if (!state.data) return;
+      const badge = document.getElementById('modeBadge');
+      const modeText = document.getElementById('modeText');
+      if (state.isOwner) { badge.className = 'mode-pill owner'; modeText.textContent = 'Владелец'; }
+      else { badge.className = 'mode-pill guest'; modeText.textContent = state.privacyMode ? 'Гость (приватно)' : 'Гость (просмотр)'; }
+
+      document.getElementById('btnQuickPay').style.display = state.isOwner ? 'inline-flex' : 'none';
+      document.getElementById('btnAddDebt').style.display = state.isOwner ? 'inline-flex' : 'none';
+      document.getElementById('btnAddFixed').style.display = state.isOwner ? 'inline-flex' : 'none';
+      document.getElementById('btnStrikeExtra').style.display = state.isOwner ? 'inline-flex' : 'none';
+      document.getElementById('expenseFormWrap').style.display = state.isOwner ? 'block' : 'none';
+      document.getElementById('expenseGuestNote').style.display = state.isOwner ? 'none' : 'block';
+
+      renderOverview();
+      renderDiagram();
+      renderDebts();
+      renderCalendar();
+      renderExpenses();
+      renderHistory();
+    }
+
+    function renderOverview() {
+      const debts = state.data.debts;
+      const activeDebts = debts.filter(d => d.balance > 0.5);
+      const totalDebt = activeDebts.reduce((s, d) => s + d.balance, 0);
+      const totalInitial = debts.reduce((s, d) => s + Math.max(d.initialBalance || d.balance, d.balance), 0);
+      const paidTotal = Math.max(0, totalInitial - totalDebt);
+      const pctPaid = totalInitial > 0 ? Math.min(100, (paidTotal / totalInitial) * 100) : 0;
+
+      const monthlyDebt = activeDebts.reduce((s, d) => s + (d.monthlyPayment || 0), 0);
+      const monthlyRent = (state.data.fixedExpenses || []).reduce((s, e) => s + (e.amount || 0), 0);
+      const monthlyBurn = activeDebts.reduce((s, d) => s + (d.balance * (d.rate || 0) / 100 / 12), 0);
+
+      const simAv = runSimulation(activeDebts, state.simExtra, 'avalanche', state.simRoll);
+      const simSn = runSimulation(activeDebts, state.simExtra, 'snowball', state.simRoll);
+      const simCur = state.simStrategy === 'avalanche' ? simAv : simSn;
+
+      document.getElementById('heroTotalDebt').textContent = fmt(totalDebt);
+      document.getElementById('heroSubline').textContent = `Стартовый объём: ${fmt(totalInitial)} • Уже погашено: ${fmt(paidTotal)}`;
+      document.getElementById('heroProgressFill').style.width = pctPaid.toFixed(1) + '%';
+      document.getElementById('heroProgressText').textContent = `Пройдено ${pctPaid.toFixed(1)}% пути`;
+      document.getElementById('heroFreedomDate').textContent = 'Свобода: ' + simCur.endDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+
+      document.getElementById('kpiDebtMonthly').textContent = fmt(monthlyDebt);
+      document.getElementById('kpiFixedTotal').textContent = fmt(monthlyDebt + monthlyRent);
+      document.getElementById('kpiRentSub').textContent = `аренда ${fmt(monthlyRent)}`;
+      document.getElementById('kpiBurnMonth').textContent = fmt(monthlyBurn);
+      document.getElementById('kpiBurnDay').textContent = `${fmt(monthlyBurn / 30)} / день`;
+
+      const bankCnt = activeDebts.filter(d => d.category === 'bank').length;
+      const persCnt = activeDebts.filter(d => d.category !== 'bank').length;
+      document.getElementById('kpiActiveCount').textContent = activeDebts.length;
+      document.getElementById('kpiSplitSub').textContent = `${bankCnt} банков / ${persCnt} личных`;
+
+      // Target #1 Strike Card
+      const sortedTarget = [...activeDebts].sort((a, b) =>
+        state.simStrategy === 'avalanche' ? ((b.rate - a.rate) || (a.balance - b.balance)) : ((a.balance - b.balance) || (b.rate - a.rate))
+      );
+      const t1 = sortedTarget[0];
+      if (t1) {
+        const t1Idx = debts.indexOf(t1);
+        const t1Burn = t1.balance * (t1.rate || 0) / 100 / 12;
+        document.getElementById('strikeName').textContent = displayDebtName(t1, t1Idx);
+        document.getElementById('strikeDesc').textContent = t1.notes || displayHolder(t1);
+        document.getElementById('strikeBalance').textContent = fmt(t1.balance);
+        document.getElementById('strikeRate').textContent = t1.rate > 0 ? t1.rate.toFixed(2) + '%' : '0%';
+        document.getElementById('strikeBurn').textContent = fmt(t1Burn);
+        document.getElementById('strikeRoiTip').textContent = t1.rate > 0
+          ? `ROI досрочного погашения: ${t1.rate.toFixed(1)}% годовых. Каждые 10 000 ₽ сюда экономят ${fmt(10000 * t1.rate / 100)} в год.`
+          : `Долг без процентов — закрытие полностью убирает позицию из списка.`;
+        document.getElementById('btnStrikeExtra').onclick = () => openExtraModal(t1.id);
+      }
+
+      // Milestones
+      const ms = activeDebts
+        .filter(d => d.monthlyPayment > 0 && d.remainingMonths > 0 && d.remainingMonths <= 12)
+        .sort((a, b) => a.remainingMonths - b.remainingMonths)
+        .slice(0, 3);
+      document.getElementById('milestonesGrid').innerHTML = ms.map(d => `
+        <div class="milestone-card">
+          <div class="milestone-tag">Ближайшая победа • через ${d.remainingMonths} мес.</div>
+          <div style="font-weight:700; font-size:15px;">${displayDebtName(d, debts.indexOf(d))}</div>
+          <div style="font-size:13px; color:var(--text-secondary);">Остаток ${fmt(d.balance)} → освободится <span class="mono val-mint" style="font-weight:700;">+${fmt(d.monthlyPayment)}/мес</span></div>
+        </div>
+      `).join('');
+
+      // Simulator
+      document.getElementById('stratAvalanche').classList.toggle('active', state.simStrategy === 'avalanche');
+      document.getElementById('stratSnowball').classList.toggle('active', state.simStrategy === 'snowball');
+      document.getElementById('rollSwitch').classList.toggle('on', state.simRoll);
+      document.getElementById('simExtraVal').textContent = '+' + fmt(state.simExtra);
+      document.getElementById('simMonths').textContent = `${simCur.months} мес (${(simCur.months/12).toFixed(1)} г)`;
+      document.getElementById('simEndDate').textContent = simCur.endDate.toLocaleDateString('ru-RU', { month: 'short', year: 'numeric' });
+      document.getElementById('simInterest').textContent = fmt(simCur.totalInterest);
+      const diff = simSn.totalInterest - simAv.totalInterest;
+      document.getElementById('simVsOther').textContent = diff > 0 ? `Лавина экономит ${fmt(diff)}` : `Снежный ком быстрее по числу долгов`;
+
+      renderTrajectoryChart(simAv.series, simSn.series);
+      document.getElementById('chartOrderList').innerHTML = simCur.closedOrder.slice(0, 6).map((c, i) => {
+        const dObj = debts.find(x => x.id === c.id);
+        const name = dObj ? displayDebtName(dObj, debts.indexOf(dObj)) : c.name;
+        return `<span class="pill" style="cursor:default; font-size:11px;">${i + 1}. ${name} (${c.month} мес)</span>`;
+      }).join('');
+    }
+
+    function renderDiagram() {
+      const debts = state.data.debts;
+      const active = debts.map((d, idx) => ({ d, idx })).filter(x => x.d.balance > 0.5).sort((a, b) => b.d.balance - a.d.balance);
+      const total = active.reduce((s, x) => s + x.d.balance, 0) || 1;
+
+      if (!active.length) {
+        document.getElementById('diagramVisualArea').innerHTML = '<div class="empty-state">Все долги закрыты! Поздравляем!</div>';
+        document.getElementById('diagramInspector').innerHTML = '';
+        return;
+      }
+
+      if (!state.selectedDebtId || !active.find(x => x.d.id === state.selectedDebtId)) {
+        state.selectedDebtId = active[0].d.id;
+      }
+
+      const visualArea = document.getElementById('diagramVisualArea');
+      document.getElementById('viewDonut').classList.toggle('active', state.diagramView === 'donut');
+      document.getElementById('viewBlocks').classList.toggle('active', state.diagramView === 'blocks');
+
+      if (state.diagramView === 'donut') {
+        const cx = 130, cy = 130, r = 96;
+        let angle = -Math.PI / 2;
+        const polar = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+        const slices = active.map((x, i) => {
+          const share = x.d.balance / total;
+          const sweep = Math.max(0.04, share * Math.PI * 2 - 0.035);
+          const a1 = angle;
+          const a2 = angle + sweep;
+          angle += share * Math.PI * 2;
+          const [x1, y1] = polar(r, a1);
+          const [x2, y2] = polar(r, a2);
+          const largeArc = sweep > Math.PI ? 1 : 0;
+          const color = SLICE_COLORS[i % SLICE_COLORS.length];
+          const isSel = x.d.id === state.selectedDebtId;
+          const dPath = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+          const svgEl = `<path class="donut-seg ${isSel ? 'selected' : ''}" d="${dPath}" fill="none" stroke="${color}" stroke-width="${isSel ? 34 : 26}" stroke-linecap="butt" onclick="selectDiagramDebt('${x.d.id}')"><title>${displayDebtName(x.d, x.idx)}: ${(share*100).toFixed(1)}%</title></path>`;
+          return { ...x, share, color, svgEl };
+        });
+
+        const selObj = slices.find(s => s.d.id === state.selectedDebtId) || slices[0];
+        visualArea.innerHTML = `
+          <div class="donut-wrap">
+            <div class="donut-svg-box">
+              <svg viewBox="0 0 260 260" width="260" height="260" style="display:block; overflow:visible;">
+                <circle cx="130" cy="130" r="96" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="26"/>
+                ${slices.map(s => s.svgEl).join('')}
+              </svg>
+              <div class="donut-center">
+                <div class="mono" style="font-size:26px; font-weight:700; color:${selObj.color};">${(selObj.share * 100).toFixed(1)}%</div>
+                <div style="font-size:12px; font-weight:600; color:var(--text-primary); margin-top:2px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayDebtName(selObj.d, selObj.idx)}</div>
+                <div class="mono" style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${fmt(selObj.d.balance)}</div>
+              </div>
+            </div>
+            <div class="legend-list">
+              ${slices.map(s => `
+                <div class="legend-row ${s.d.id === state.selectedDebtId ? 'selected' : ''}" onclick="selectDiagramDebt('${s.d.id}')">
+                  <div class="legend-left">
+                    <span class="swatch" style="background:${s.color};"></span>
+                    <span class="legend-name">${displayDebtName(s.d, s.idx)}</span>
+                  </div>
+                  <div class="mono" style="font-size:12px; white-space:nowrap;">
+                    <span style="color:var(--text-primary); font-weight:600;">${(s.share * 100).toFixed(1)}%</span>
+                    <span style="color:var(--text-muted); margin-left:6px;">${(s.d.balance/1000).toFixed(0)}к</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        visualArea.innerHTML = `
+          <div class="prop-blocks">
+            ${active.map((x, i) => {
+              const share = (x.d.balance / total) * 100;
+              const color = SLICE_COLORS[i % SLICE_COLORS.length];
+              const isSel = x.d.id === state.selectedDebtId;
+              const grow = Math.max(10, Math.round(share * 10));
+              return `
+                <div class="prop-tile ${isSel ? 'selected' : ''}" style="flex:${grow} 1 ${Math.max(120, Math.round(share * 14))}px; background:linear-gradient(145deg, ${color}24, rgba(13,20,18,0.92));" onclick="selectDiagramDebt('${x.d.id}')">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span class="mono" style="font-size:16px; font-weight:700; color:${color};">${share.toFixed(1)}%</span>
+                    <span class="mono" style="font-size:11px; color:var(--text-secondary);">${x.d.rate > 0 ? x.d.rate + '%' : '0%'}</span>
+                  </div>
+                  <div style="margin-top:8px;">
+                    <div style="font-weight:700; font-size:13px; line-height:1.25;">${displayDebtName(x.d, x.idx)}</div>
+                    <div class="mono" style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${fmt(x.d.balance)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // Render Right-Side Live Inspector
+      const sel = active.find(x => x.d.id === state.selectedDebtId) || active[0];
+      const d = sel.d;
+      const sharePct = (d.balance / total) * 100;
+      const burn = d.balance * (d.rate || 0) / 100 / 12;
+      const insp = document.getElementById('diagramInspector');
+
+      insp.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--accent-mint); font-weight:600;">Выбранный долг • ${sharePct.toFixed(1)}% от всех долгов</div>
+            <div class="display" style="font-size:18px; margin-top:4px;">${displayDebtName(d, sel.idx)}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${displayHolder(d)} ${d.payDay ? '• авто-списание ' + d.payDay + '-го числа' : '• гибкий срок'}</div>
+          </div>
+          <span class="debt-rate ${d.rate >= 25 ? 'rate-high' : (d.rate > 0 ? 'rate-mid' : 'rate-zero')}">${d.rate > 0 ? d.rate.toFixed(2) + '%' : '0%'}</span>
+        </div>
+
+        <div class="strike-stats">
+          <div><div class="strike-stat-k">Остаток</div><div class="strike-stat-v">${fmt(d.balance)}</div></div>
+          <div><div class="strike-stat-k">Авто-платёж</div><div class="strike-stat-v">${d.monthlyPayment > 0 ? fmt(d.monthlyPayment) : '—'}</div></div>
+          <div><div class="strike-stat-k">Сгорает/мес</div><div class="strike-stat-v ${d.rate > 0 ? 'val-rose' : 'val-mint'}">${fmt(burn)}</div></div>
+        </div>
+
+        ${state.isOwner ? `
+          <div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px; font-weight:600;">Внести досрочку прямо сейчас (пересчитает диаграмму вживую):</div>
+            <div class="quick-chips" style="margin-bottom:10px;">
+              <button class="chip-btn" onclick="applyExtraPayment('${d.id}', 10000)">+10 000</button>
+              <button class="chip-btn" onclick="applyExtraPayment('${d.id}', 25000)">+25 000</button>
+              <button class="chip-btn" onclick="applyExtraPayment('${d.id}', 50000)">+50 000</button>
+              <button class="chip-btn" onclick="applyExtraPayment('${d.id}', 100000)">+100 000</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="number" class="input mono" id="inspCustomExtra" placeholder="Своя сумма, ₽" style="flex:1; padding:9px 12px;" />
+              <button class="btn btn-primary" onclick="const v=Number(document.getElementById('inspCustomExtra').value||0); if(v>0) applyExtraPayment('${d.id}', v);">Внести</button>
+              <button class="btn btn-sm" onclick="openEditDebtModal('${d.id}')">Правка</button>
+            </div>
+          </div>
+        ` : `
+          <div style="font-size:12px; color:var(--text-secondary); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); border-radius:10px; padding:10px 12px;">
+            Гостевой режим просмотра: кликайте по любым секторам диаграммы, чтобы изучить структуру долгов и динамику.
+          </div>
+        `}
+      `;
+    }
+
+    function renderTrajectoryChart(avSeries, snSeries) {
+      const container = document.getElementById('chartContainer');
+      const W = 720, H = 230, padL = 56, padR = 16, padT = 16, padB = 30;
+      const maxM = Math.max(avSeries.length - 1, snSeries.length - 1, 1);
+      const maxV = Math.max(avSeries[0]?.total || 1, snSeries[0]?.total || 1);
+      const x = (m) => padL + (m / maxM) * (W - padL - padR);
+      const y = (v) => padT + (1 - v / maxV) * (H - padT - padB);
+      const pathOf = (arr) => arr.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.month).toFixed(1)},${y(p.total).toFixed(1)}`).join(' ');
+      const avPath = pathOf(avSeries);
+      const snPath = pathOf(snSeries);
+      const avArea = avPath + ` L${x(avSeries[avSeries.length-1].month).toFixed(1)},${(H-padB).toFixed(1)} L${padL},${(H-padB).toFixed(1)} Z`;
+
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(k => {
+        const val = maxV * k, yy = y(val);
+        return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,4"/><text x="${padL-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" fill="#627770" font-size="10" font-family="JetBrains Mono, monospace">${(val/1e6).toFixed(1)}M</text>`;
+      }).join('');
+      const xStep = Math.max(3, Math.round(maxM / 6));
+      let xTicks = '';
+      for (let m = 0; m <= maxM; m += xStep) xTicks += `<text x="${x(m).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="#627770" font-size="10" font-family="JetBrains Mono, monospace">${m}м</text>`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+          <defs><linearGradient id="avGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981" stop-opacity="0.32"/><stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/></linearGradient></defs>
+          ${yTicks}${xTicks}
+          <path d="${avArea}" fill="url(#avGrad)"/>
+          <path d="${snPath}" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="5,5" opacity="0.85"/>
+          <path d="${avPath}" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function renderDebts() {
+      const debts = state.data.debts;
+      const total = debts.reduce((s, d) => s + Math.max(0, d.balance), 0) || 1;
+      const firstPill = document.querySelector('#debtFilters [data-filter="all"]');
+      if (firstPill) firstPill.textContent = `Все (${debts.length})`;
+
+      let list = debts.map((d, idx) => ({ d, idx }));
+      if (state.debtFilter === 'bank') list = list.filter(x => x.d.category === 'bank');
+      if (state.debtFilter === 'personal') list = list.filter(x => x.d.category !== 'bank');
+      if (state.debtFilter === 'interest') list = list.filter(x => x.d.rate > 0);
+      if (state.debtFilter === 'zero') list = list.filter(x => !x.d.rate || x.d.rate === 0);
+
+      list.sort((a, b) => {
+        if ((a.d.balance <= 0.5) !== (b.d.balance <= 0.5)) return a.d.balance <= 0.5 ? 1 : -1;
+        if (state.debtSort === 'rate') return (b.d.rate - a.d.rate) || (b.d.balance - a.d.balance);
+        if (state.debtSort === 'balance') return b.d.balance - a.d.balance;
+        return (a.d.payDay || 99) - (b.d.payDay || 99);
+      });
+
+      const topId = [...debts].filter(x => x.balance > 0.5).sort((a,b) => (b.rate - a.rate) || (a.balance - b.balance))[0]?.id;
+
+      document.getElementById('debtsGrid').innerHTML = list.map(({ d, idx }) => {
+        const init = Math.max(d.initialBalance || d.balance, d.balance, 1);
+        const pct = Math.min(100, Math.max(0, ((init - d.balance) / init) * 100));
+        const share = (d.balance / total) * 100;
+        const rateCls = d.rate >= 25 ? 'rate-high' : (d.rate > 0 ? 'rate-mid' : 'rate-zero');
+        const rateLbl = d.rate > 0 ? `${d.rate.toFixed(2)}%${d.rateEstimated ? ' ~' : ''}` : '0% без %';
+        const isClosed = d.balance <= 0.5;
+        const isTop = d.id === topId && !isClosed;
+
+        return `
+          <div class="debt-card ${isTop ? 'priority-1' : ''} ${isClosed ? 'paid-done' : ''}">
+            <div class="debt-top">
+              <div>
+                <div class="debt-name">${displayDebtName(d, idx)} ${isClosed ? '(ЗАКРЫТ)' : ''}</div>
+                <div class="debt-holder">${displayHolder(d)} • Доля ${share.toFixed(1)}% ${d.payLastDayOfMonth ? '• последний день мес.' : (d.payDay ? '• ' + d.payDay + '-го числа' : '')}</div>
+              </div>
+              <span class="debt-rate ${rateCls}">${rateLbl}</span>
+            </div>
+
+            <div class="debt-metrics">
+              <div><div class="dm-k">Остаток</div><div class="dm-v">${fmt(d.balance)}</div></div>
+              <div><div class="dm-k">Авто-платёж</div><div class="dm-v">${d.monthlyPayment > 0 ? fmt(d.monthlyPayment) : '—'}</div></div>
+              <div><div class="dm-k">Сгорает %/мес</div><div class="dm-v ${d.rate > 0 ? 'val-rose' : 'val-mint'}">${d.rate > 0 ? fmt(d.balance * d.rate / 100 / 12) : '0 ₽'}</div></div>
+            </div>
+            ${!isClosed && (d.rate > 0 || d.monthlyPayment > 0) ? `
+            <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:11px;">
+              ${d.rate > 0 ? `<span style="padding:3px 8px; border-radius:999px; background:rgba(16,185,129,0.10); border:1px solid rgba(16,185,129,0.25); color:var(--accent-mint);">ROI досрочки: +${fmt(10000 * d.rate / 100)}/год с 10к</span>` : ''}
+              ${d.monthlyPayment > 0 && d.balance > 0 ? `<span style="padding:3px 8px; border-radius:999px; background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.25); color:var(--accent-sky);">Cashflow ROI: +${fmt(d.monthlyPayment / d.balance * 10000)}/мес с 10к</span>` : ''}
+            </div>` : ''}
+
+            <div>
+              <div class="progress-track" style="height:6px; margin-bottom:4px;"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+                <span>Погашено ${pct.toFixed(0)}%</span>
+                <span>${d.remainingMonths > 0 ? 'Осталось ~' + d.remainingMonths + ' мес.' : (d.compounding ? 'Капитализация 1-го числа' : 'Гибкий срок')}</span>
+              </div>
+            </div>
+
+            ${d.notes ? `<div style="font-size:12px; color:var(--text-secondary);">${d.notes}</div>` : ''}
+
+            ${state.isOwner && !isClosed ? `
+              <div class="debt-actions">
+                <button class="btn btn-sm btn-primary" onclick="openExtraModal('${d.id}')">Внести досрочку</button>
+                <button class="btn btn-sm" onclick="openEditDebtModal('${d.id}')">Правка</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectCalDay = function(day) {
+      state.calSelectedDay = day;
+      renderCalendar();
+    };
+
+    function renderCalendar() {
+      const now = new Date();
+      const isCurMonth = (state.calYear === now.getFullYear() && state.calMonth === now.getMonth());
+      const todayDay = now.getDate();
+      const dim = daysInMonth(state.calYear, state.calMonth);
+      const monthName = new Date(state.calYear, state.calMonth, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+      document.getElementById('calMonthTitle').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+      // Build unified events list for this month (exact PDF schedules + recurring debts + rent + compounding)
+      const ymPrefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}`;
+      const monthsAhead = (state.calYear - now.getFullYear()) * 12 + (state.calMonth - now.getMonth());
+      const events = [];
+      state.data.debts.forEach((d, idx) => {
+        if (d.balance <= 0.5) return;
+        if (d.compounding) {
+          const pDay = effectivePayDay(d, state.calYear, state.calMonth) || 1;
+          events.push({
+            day: pDay, kind: 'compounding', color: '#F43F5E', debtId: d.id,
+            title: displayDebtName(d, idx),
+            amount: Math.round(d.balance * d.rate / 100 / 12),
+            sub: `Авто-капитализация % (${d.rate}%) • Остаток ${fmt(d.balance)}`
+          });
+          return;
+        }
+        if (d.exactSchedule && d.exactSchedule.length) {
+          d.exactSchedule.filter(s => s.date.startsWith(ymPrefix)).forEach(s => {
+            const pDay = Number(s.date.slice(8, 10));
+            events.push({
+              day: pDay, kind: 'bank', color: '#38BDF8', debtId: d.id,
+              title: displayDebtName(d, idx),
+              amount: s.amount,
+              sub: `Точный график PDF • Остаток ${fmt(d.balance)}`
+            });
+          });
+          return;
+        }
+        if (d.monthlyPayment > 0) {
+          if (d.remainingMonths > 0 && monthsAhead >= d.remainingMonths) return;
+          const pDay = effectivePayDay(d, state.calYear, state.calMonth);
+          if (!pDay) return;
+          const isMama = Boolean(d.payLastDayOfMonth);
+          events.push({
+            day: pDay, kind: isMama ? 'personal_sched' : 'bank', color: isMama ? '#A855F7' : '#38BDF8', debtId: d.id,
+            title: displayDebtName(d, idx),
+            amount: d.monthlyPayment,
+            sub: `${isMama ? 'Последний день месяца' : pDay + '-е число'} • Остаток ${fmt(d.balance)}`
+          });
+        }
+      });
+
+      (state.data.fixedExpenses || []).forEach(fe => {
+        const pDay = effectivePayDay(fe, state.calYear, state.calMonth) || 5;
+        events.push({
+          day: pDay, kind: 'rent', color: '#F59E0B', debtId: null,
+          title: fe.name,
+          amount: fe.amount,
+          sub: `Обязательный расход • ${fe.category || 'Аренда'}`
+        });
+      });
+
+      events.sort((a, b) => a.day - b.day);
+
+      const totalCashOut = events.filter(e => e.kind !== 'compounding').reduce((s, e) => s + e.amount, 0);
+      const passedCashOut = isCurMonth
+        ? events.filter(e => e.kind !== 'compounding' && e.day <= todayDay).reduce((s, e) => s + e.amount, 0)
+        : (new Date(state.calYear, state.calMonth, dim) < now ? totalCashOut : 0);
+      const upcoming = Math.max(0, totalCashOut - passedCashOut);
+
+      document.getElementById('calSummaryTitle').textContent = isCurMonth
+        ? `До конца месяца спишется ещё ${fmt(upcoming)}`
+        : `Всего платежей за ${monthName}: ${fmt(totalCashOut)}`;
+      document.getElementById('calSummarySub').textContent =
+        `Всего в месяце (кредиты, карты и обязательные платежи): ${fmt(totalCashOut)} • Уже списано: ${fmt(passedCashOut)}`;
+
+      // Render calendar grid (Mon=0 .. Sun=6)
+      const firstDow = (new Date(state.calYear, state.calMonth, 1).getDay() + 6) % 7;
+      const byDay = {};
+      for (const ev of events) (byDay[ev.day] = byDay[ev.day] || []).push(ev);
+
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell empty"></div>`;
+      for (let day = 1; day <= dim; day++) {
+        const list = byDay[day] || [];
+        const isToday = isCurMonth && day === todayDay;
+        const isSel = day === state.calSelectedDay;
+        const daySum = list.filter(e => e.kind !== 'compounding').reduce((s, e) => s + e.amount, 0);
+        const dots = list.map(e => `<span class="cal-dot" style="background:${e.color};"></span>`).join('');
+        cells += `
+          <div class="cal-cell ${list.length ? 'has-events' : ''} ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" onclick="selectCalDay(${day})">
+            <div class="cal-cell-num"><span>${day}</span>${isToday ? '<span style="font-size:9px; color:var(--accent-mint);">●</span>' : ''}</div>
+            <div>
+              ${dots ? `<div class="cal-dots">${dots}</div>` : ''}
+              ${daySum > 0 ? `<div class="cal-cell-sum">${(daySum/1000).toFixed(daySum >= 100000 ? 0 : 1)}к</div>` : (list.length ? `<div class="cal-cell-sum val-rose">+%</div>` : '')}
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('calMatrix').innerHTML = cells;
+
+      // Render selected day detail
+      const selList = byDay[state.calSelectedDay] || [];
+      const detEl = document.getElementById('calDayDetail');
+      if (selList.length) {
+        detEl.innerHTML = `
+          <div class="cal-day-detail">
+            <div style="font-size:12px; font-weight:700; color:var(--accent-mint); margin-bottom:8px;">События на ${state.calSelectedDay}-е число (${monthName}):</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${selList.map(ev => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="cal-dot" style="background:${ev.color}; width:9px; height:9px;"></span>
+                    <div><div style="font-weight:600; font-size:14px;">${ev.title}</div><div style="font-size:12px; color:var(--text-secondary);">${ev.sub}</div></div>
+                  </div>
+                  <div class="mono" style="font-weight:700; font-size:14px;">${ev.kind === 'compounding' ? '+' : ''}${fmt(ev.amount)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        detEl.innerHTML = `<div style="margin-top:12px; font-size:12px; color:var(--text-muted); text-align:center;">${state.calSelectedDay}-го числа плановых списаний нет — свободный день.</div>`;
+      }
+
+      // Render full chronological list below
+      document.getElementById('calendarList').innerHTML = events.map(ev => {
+        const isPassed = isCurMonth && ev.day <= todayDay;
+        const rowCls = ev.kind === 'rent' ? 'rent' : (isPassed && ev.kind !== 'compounding' ? 'done' : 'upcoming');
+        const statusTxt = ev.kind === 'compounding'
+          ? 'Авто-начисление %'
+          : (isPassed ? 'Оплачено по графику (авто)' : (isCurMonth && ev.day === todayDay + 1 ? 'Спишется завтра' : 'По авто-графику'));
+        return `
+          <div class="cal-row ${rowCls}">
+            <div class="cal-day">
+              <div class="cal-day-num">${ev.day}</div>
+              <div class="cal-day-sub">число</div>
+            </div>
+            <div>
+              <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+                <span class="cal-dot" style="background:${ev.color};"></span>${ev.title}
+              </div>
+              <div style="font-size:12px; color:var(--text-secondary);">${statusTxt} • ${ev.sub}</div>
+            </div>
+            <div style="text-align:right; display:flex; align-items:center; gap:8px;">
+              <div class="mono" style="font-weight:700; font-size:15px;">${ev.kind === 'compounding' ? '+' : ''}${fmt(ev.amount)}</div>
+              ${state.isOwner && ev.debtId ? `<button class="btn btn-amber btn-sm" onclick="openExtraModal('${ev.debtId}')">Досрочка</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderExpenses() {
+      const fixed = state.data.fixedExpenses || [];
+      document.getElementById('fixedExpensesList').innerHTML = fixed.map((e, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px;">
+          <div>
+            <div style="font-weight:600;">${e.name}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${e.category || 'База'} ${e.payDay ? '• ' + e.payDay + '-е число' : ''}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="mono" style="font-weight:700;">${fmt(e.amount)}</span>
+            ${state.isOwner ? `<button class="btn btn-sm btn-danger" onclick="deleteFixed(${i})">×</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      const log = state.data.expensesLog || [];
+      const totalExp = log.reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('expTotalSum').textContent = fmt(totalExp);
+      const brEl = document.getElementById('expensesBreakdown');
+      if (!log.length) {
+        brEl.innerHTML = `<div class="empty-state">Записывай сюда ежедневные траты за 5 секунд с телефона — пульт сам покажет структуру и главные утечки.</div>`;
+        return;
+      }
+      const byCat = {};
+      for (const x of log) byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount || 0);
+      const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      brEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+          ${cats.map(([cat, sum]) => {
+            const p = totalExp > 0 ? (sum / totalExp) * 100 : 0;
+            return `<div><div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;"><span>${cat}</span><span class="mono">${fmt(sum)} (${p.toFixed(0)}%)</span></div><div class="progress-track" style="height:7px;"><div class="progress-fill" style="width:${p.toFixed(1)}%"></div></div></div>`;
+          }).join('')}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${log.slice(0, 20).map((x, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:rgba(0,0,0,0.2); border-radius:10px; font-size:13px;">
+              <div><strong>${x.title || x.category}</strong> <span style="color:var(--text-muted);">• ${x.category} • ${x.date}</span></div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="mono">${fmt(x.amount)}</span>
+                ${state.isOwner ? `<button class="btn btn-sm btn-danger" onclick="deleteExpense(${idx})">×</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const log = state.data.paymentsLog || [];
+      const el = document.getElementById('historyList');
+      if (!log.length) { el.innerHTML = `<div class="empty-state">История операций пока пуста.</div>`; return; }
+      const typeLabel = { extra: 'Досрочка', auto: 'Авто-график', regular: 'Плановый', compounding: 'Начисление %' };
+      el.innerHTML = `<div style="display:flex; flex-direction:column; gap:8px;">` + log.map(item => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px;">
+          <div>
+            <div style="font-weight:600;">${state.privacyMode ? 'Операция по долгу' : item.debtName} <span class="pill" style="padding:2px 8px; min-height:auto; font-size:10px; margin-left:6px;">${typeLabel[item.type] || 'Операция'}</span></div>
+            <div style="font-size:12px; color:var(--text-muted);">${item.date} ${item.note ? '• ' + item.note : ''}</div>
+          </div>
+          <div class="mono ${item.amount < 0 ? 'val-rose' : 'val-mint'}" style="font-weight:700;">${item.amount < 0 ? '+' + fmt(-item.amount) : '-' + fmt(item.amount)}</div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    window.openExtraModal = function(debtId) {
+      if (!state.isOwner) return;
+      const d = state.data.debts.find(x => x.id === debtId) || state.data.debts[0];
+      openModal('Досрочный удар', `
+        <div class="form-grid">
+          <div class="field">
+            <label>Долг</label>
+            <div style="font-weight:700; padding:10px 12px; background:var(--bg-surface-2); border-radius:10px;">${d.name} (остаток ${fmt(d.balance)}, ${d.rate}%)</div>
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="document.getElementById('extraAmtInput').value=10000; document.getElementById('extraAmtInput').dispatchEvent(new Event('input'))">+10к</button>
+            <button type="button" class="chip-btn" onclick="document.getElementById('extraAmtInput').value=25000; document.getElementById('extraAmtInput').dispatchEvent(new Event('input'))">+25к</button>
+            <button type="button" class="chip-btn" onclick="document.getElementById('extraAmtInput').value=50000; document.getElementById('extraAmtInput').dispatchEvent(new Event('input'))">+50к</button>
+            <button type="button" class="chip-btn" onclick="document.getElementById('extraAmtInput').value=100000; document.getElementById('extraAmtInput').dispatchEvent(new Event('input'))">+100к</button>
+          </div>
+          <div class="field">
+            <label>Сумма досрочного платежа (₽)</label>
+            <input type="number" class="input mono" id="extraAmtInput" value="25000" />
+          </div>
+          <div id="extraRoiPreview" style="font-size:12px; color:var(--accent-mint); background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.22); border-radius:10px; padding:10px 12px;"></div>
+          <div class="field"><label>Комментарий</label><input type="text" class="input" id="extraNoteInput" placeholder="Например: с нового проекта" /></div>
+          <button class="btn btn-primary" id="confirmExtraBtn">Внести и пересчитать диаграмму</button>
+        </div>
+      `);
+      const inp = document.getElementById('extraAmtInput');
+      const prev = document.getElementById('extraRoiPreview');
+      const upd = () => {
+        const v = Math.max(0, Number(inp.value || 0));
+        prev.textContent = d.rate > 0
+          ? `Остаток станет ${fmt(Math.max(0, d.balance - v))} • Экономия процентов: ${fmt(v * d.rate / 100)} в год!`
+          : `Остаток долга станет ${fmt(Math.max(0, d.balance - v))}.`;
+      };
+      inp.oninput = upd;
+      upd();
+      document.getElementById('confirmExtraBtn').onclick = async () => {
+        const v = Math.max(0, Number(inp.value || 0));
+        if (!v) return;
+        const note = document.getElementById('extraNoteInput').value.trim();
+        closeModal();
+        await applyExtraPayment(d.id, v, note);
+      };
+    };
+
+    window.openEditDebtModal = function(debtId) {
+      if (!state.isOwner) return;
+      const isNew = !debtId;
+      const d = isNew ? { id: 'd_' + Date.now(), name: '', holder: '', category: 'bank', balance: 0, initialBalance: 0, monthlyPayment: 0, rate: 0, payDay: 1, remainingMonths: 0, notes: '' } : state.data.debts.find(x => x.id === debtId);
+      openModal(isNew ? 'Добавить новый долг' : 'Редактировать долг', `
+        <div class="form-grid">
+          <div class="field"><label>Название</label><input class="input" id="edName" value="${d.name || ''}" /></div>
+          <div class="form-grid form-grid-2">
+            <div class="field"><label>Остаток долга (₽)</label><input type="number" class="input mono" id="edBal" value="${d.balance}" /></div>
+            <div class="field"><label>Ставка (% годовых)</label><input type="number" step="0.01" class="input mono" id="edRate" value="${d.rate}" /></div>
+          </div>
+          <div class="form-grid form-grid-2">
+            <div class="field"><label>Авто-платёж / мес (₽)</label><input type="number" class="input mono" id="edPmt" value="${d.monthlyPayment}" /></div>
+            <div class="field"><label>День авто-списания (1-31, 0 = нет)</label><input type="number" class="input mono" id="edDay" value="${d.payDay || 0}" /></div>
+          </div>
+          <div class="form-grid form-grid-2">
+            <div class="field"><label>Осталось месяцев</label><input type="number" class="input mono" id="edMonths" value="${d.remainingMonths || 0}" /></div>
+            <div class="field"><label>Тип</label>
+              <div class="seg-control" style="margin:0;">
+                <button type="button" class="seg-btn ${d.category==='bank'?'active':''}" id="edCatBank">Банк</button>
+                <button type="button" class="seg-btn ${d.category!=='bank'?'active':''}" id="edCatPers">Личный</button>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>Заметка</label><input class="input" id="edNotes" value="${d.notes || ''}" /></div>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <button class="btn btn-primary" style="flex:1;" id="edSaveBtn">Сохранить</button>
+            ${!isNew ? `<button class="btn btn-danger" id="edDelBtn">Удалить</button>` : ''}
+          </div>
+        </div>
+      `);
+      let cat = d.category;
+      document.getElementById('edCatBank').onclick = () => { cat='bank'; document.getElementById('edCatBank').classList.add('active'); document.getElementById('edCatPers').classList.remove('active'); };
+      document.getElementById('edCatPers').onclick = () => { cat='personal'; document.getElementById('edCatPers').classList.add('active'); document.getElementById('edCatBank').classList.remove('active'); };
+      document.getElementById('edSaveBtn').onclick = async () => {
+        d.name = document.getElementById('edName').value.trim() || 'Без названия';
+        d.balance = Math.max(0, Number(document.getElementById('edBal').value || 0));
+        if (isNew) d.initialBalance = d.balance;
+        d.rate = Math.max(0, Number(document.getElementById('edRate').value || 0));
+        d.rateEstimated = false;
+        d.monthlyPayment = Math.max(0, Number(document.getElementById('edPmt').value || 0));
+        d.payDay = Math.max(0, Math.min(31, Number(document.getElementById('edDay').value || 0)));
+        d.remainingMonths = Math.max(0, Number(document.getElementById('edMonths').value || 0));
+        d.category = cat;
+        d.notes = document.getElementById('edNotes').value.trim();
+        if (isNew) state.data.debts.push(d);
+        closeModal();
+        renderAll();
+        await saveData('Изменения сохранены');
+      };
+      if (!isNew) {
+        document.getElementById('edDelBtn').onclick = async () => {
+          state.data.debts = state.data.debts.filter(x => x.id !== d.id);
+          closeModal();
+          renderAll();
+          await saveData('Долг удалён');
+        };
+      }
+    };
+
+    window.deleteFixed = async function(idx) { if (!state.isOwner) return; state.data.fixedExpenses.splice(idx, 1); renderAll(); await saveData('Расход удалён'); };
+    window.deleteExpense = async function(idx) { if (!state.isOwner) return; state.data.expensesLog.splice(idx, 1); renderAll(); await saveData('Трата удалена'); };
+
+    function bindEvents() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          state.activeTab = tab;
+          document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+          document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('viewDonut').onclick = () => { state.diagramView = 'donut'; renderDiagram(); };
+      document.getElementById('viewBlocks').onclick = () => { state.diagramView = 'blocks'; renderDiagram(); };
+
+      document.getElementById('calPrevMonth').onclick = () => {
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        state.calSelectedDay = 1;
+        renderCalendar();
+      };
+      document.getElementById('calNextMonth').onclick = () => {
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        state.calSelectedDay = 1;
+        renderCalendar();
+      };
+
+      document.querySelectorAll('#debtFilters .pill').forEach(p => {
+        p.addEventListener('click', () => {
+          state.debtFilter = p.dataset.filter;
+          document.querySelectorAll('#debtFilters .pill').forEach(x => x.classList.toggle('active', x === p));
+          renderDebts();
+        });
+      });
+
+      document.getElementById('btnSortDebts').addEventListener('click', (e) => {
+        const order = ['rate', 'balance', 'day'];
+        const labels = { rate: 'Сортировка: по ставке %', balance: 'Сортировка: по сумме', day: 'Сортировка: по дате' };
+        state.debtSort = order[(order.indexOf(state.debtSort) + 1) % order.length];
+        e.target.textContent = labels[state.debtSort];
+        renderDebts();
+      });
+
+      document.getElementById('stratAvalanche').onclick = () => { state.simStrategy = 'avalanche'; if (state.data) state.data.strategy = 'avalanche'; renderOverview(); };
+      document.getElementById('stratSnowball').onclick = () => { state.simStrategy = 'snowball'; if (state.data) state.data.strategy = 'snowball'; renderOverview(); };
+      document.getElementById('simExtraRange').oninput = (e) => { state.simExtra = Number(e.target.value); if (state.data) state.data.extraMonthly = state.simExtra; renderOverview(); };
+      document.getElementById('toggleRollRow').onclick = () => { state.simRoll = !state.simRoll; if (state.data) state.data.rollFreedPayments = state.simRoll; renderOverview(); };
+
+      document.getElementById('modalClose').onclick = closeModal;
+      document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
+      document.getElementById('btnAddDebt').onclick = () => openEditDebtModal(null);
+
+      document.getElementById('btnQuickPay').onclick = () => {
+        const active = state.data.debts.filter(d => d.balance > 0.5).sort((a,b) => b.rate - a.rate);
+        openModal('Выбери долг для досрочного удара', `
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${active.map(d => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg-surface-2); border-radius:12px;">
+                <div><div style="font-weight:600; font-size:13px;">${d.name}</div><div style="font-size:11px; color:var(--text-muted);">Остаток ${fmt(d.balance)} • ${d.rate}%</div></div>
+                <button class="btn btn-primary btn-sm" onclick="closeModal(); openExtraModal('${d.id}')">Ударить</button>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      };
+
+      document.getElementById('btnShare').onclick = () => {
+        const base = window.location.origin + window.location.pathname;
+        const guestUrl = state.gistId ? `${base}?g=${state.gistId}&readonly=1` : window.location.href;
+        const privUrl = state.gistId ? `${base}?g=${state.gistId}&privacy=1` : window.location.href;
+        openModal('Гостевой доступ (только просмотр)', `
+          <p style="color:var(--text-secondary); font-size:13px; margin-top:0;">Гости видят живую диаграмму, прогресс и симулятор, но <strong>не могут ничего изменить</strong>.</p>
+          <div class="form-grid">
+            <div class="field"><label>Полная гостевая ссылка</label><div style="display:flex; gap:6px;"><input class="input mono" style="font-size:12px;" readonly value="${guestUrl}" id="cg1" /><button class="btn btn-primary btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('cg1').value); showToast('Скопировано!');">Копировать</button></div></div>
+            <div class="field"><label>Приватная ссылка (имена скрыты)</label><div style="display:flex; gap:6px;"><input class="input mono" style="font-size:12px;" readonly value="${privUrl}" id="cg2" /><button class="btn btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('cg2').value); showToast('Скопировано!');">Копировать</button></div></div>
+          </div>
+        `);
+      };
+
+      document.getElementById('btnSettings').onclick = () => {
+        const hasCloud = Boolean(state.gistId && state.token);
+        const base = window.location.origin + window.location.pathname;
+        const ownerLink = hasCloud ? `${base}?g=${state.gistId}#k=${state.token}` : '';
+        openModal('Настройки, бэкап и личное облако', `
+          <div class="form-grid">
+            <div style="padding:12px; background:var(--bg-surface-2); border-radius:12px; font-size:13px; border:1px solid var(--border-subtle);">
+              <div><strong>Режим:</strong> ${hasCloud ? 'Владелец (облако GitHub Gist ON)' : (state.isOwner ? 'Владелец (локальное хранение в браузере)' : 'Гостевой (только просмотр)')}</div>
+              <div style="color:var(--text-muted); font-size:12px; margin-top:4px;">Авто-график синхронизирован на: ${state.data?.lastAutoSyncDate || '—'}</div>
+              ${hasCloud ? `<div style="color:var(--accent-mint); font-size:12px; margin-top:4px;">Gist ID: <span class="mono">${state.gistId}</span></div>` : ''}
+            </div>
+
+            ${hasCloud ? `
+            <div class="field">
+              <label>Секретная ссылка владельца (открой на iPhone для синхронизации)</label>
+              <div style="display:flex; gap:6px;">
+                <input class="input mono" style="font-size:11px;" readonly value="${ownerLink}" id="ownerSyncUrl" />
+                <button class="btn btn-primary btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('ownerSyncUrl').value); showToast('Ссылка владельца скопирована!');">Копировать</button>
+              </div>
+            </div>
+            ` : `
+            <div style="padding:12px; background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.22); border-radius:12px; font-size:12px; color:var(--text-secondary);">
+              <strong style="color:var(--text-primary); display:block; margin-bottom:6px;">Подключить личное облако (телефон ↔ ноутбук за 2 мин)</strong>
+              1. На <a href="https://github.com/settings/tokens/new?description=FinPulse&scopes=gist" target="_blank" style="color:var(--accent-mint);">github.com/settings/tokens/new</a> создай Classic Token с 1 галочкой <b>gist</b>.<br/>
+              2. Вставь токен ниже и нажми «Создать облачную базу» — всё настроится само!
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                <input class="input mono" id="cloudTokenInput" placeholder="Вставь GitHub Token (ghp_...)" style="font-size:12px;" />
+                <input class="input mono" id="cloudGistInput" placeholder="Gist ID (оставь пустым — создастся новый)" style="font-size:12px;" />
+                <button class="btn btn-primary btn-sm" id="btnSetupCloud">Создать облачную базу и подключить</button>
+              </div>
+            </div>
+            `}
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="btn" id="btnDownloadJson">Экспорт JSON</button>
+              <label class="btn" style="text-align:center; cursor:pointer;">
+                Импорт JSON
+                <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+            ${hasCloud ? `<button class="btn" onclick="document.getElementById('btnShare').click()">Открыть гостевые ссылки</button>` : ''}
+            ${state.isOwner ? `<button class="btn btn-danger" id="btnResetSeed">Сбросить к стартовой базе (13.12.2026)</button>` : ''}
+            ${hasCloud ? `<button class="btn btn-danger" id="btnLogoutOwner">Отключить облако на этом устройстве</button>` : ''}
+          </div>
+        `);
+
+        const setupBtn = document.getElementById('btnSetupCloud');
+        if (setupBtn) {
+          setupBtn.onclick = async () => {
+            const tok = document.getElementById('cloudTokenInput').value.trim();
+            const existingGist = document.getElementById('cloudGistInput').value.trim();
+            if (!tok) { showToast('Вставь GitHub Token!'); return; }
+            setupBtn.disabled = true;
+            setupBtn.textContent = 'Подключаю...';
+            try {
+              let gid = existingGist;
+              if (!gid) {
+                const res = await fetch('https://api.github.com/gists', {
+                  method: 'POST',
+                  headers: {
+                    'Accept': 'application/vnd.github+json',
+                    'Authorization': 'Bearer ' + tok,
+                    'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({
+                    description: 'FinPulse Personal Finance Database',
+                    public: false,
+                    files: { 'finpulse_data.json': { content: JSON.stringify(state.data, null, 2) } }
+                  })
+                });
+                if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+                const created = await res.json();
+                gid = created.id;
+              }
+              localStorage.setItem('finpulse_daniil_token', tok);
+              localStorage.setItem('finpulse_daniil_gist', gid);
+              state.token = tok;
+              state.gistId = gid;
+              state.isOwner = true;
+              if (window.location.protocol.startsWith('http')) {
+                const u = new URL(window.location.href);
+                u.searchParams.set('g', gid);
+                history.replaceState(null, '', u.pathname + u.search);
+              }
+              await saveData('Личное облако подключено! База синхронизирована.');
+              document.getElementById('btnSettings').click();
+            } catch (err) {
+              setupBtn.disabled = false;
+              setupBtn.textContent = 'Создать облачную базу и подключить';
+              showToast('Ошибка подключения: ' + err.message);
+            }
+          };
+        }
+
+        document.getElementById('btnDownloadJson').onclick = () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' }));
+          a.download = `finpulse-daniil-backup-${new Date().toISOString().slice(0,10)}.json`;
+          a.click();
+        };
+
+        document.getElementById('inpImportJson').onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!Array.isArray(parsed.debts)) throw new Error('Нет массива debts');
+            state.data = parsed;
+            closeModal();
+            renderAll();
+            await saveData('Бэкап JSON успешно загружен!');
+          } catch (err) {
+            showToast('Ошибка импорта: ' + err.message);
+          }
+        };
+
+        const resetBtn = document.getElementById('btnResetSeed');
+        if (resetBtn) {
+          resetBtn.onclick = async () => {
+            if (!confirm('Вернуть стартовые цифры на 13.12.2026? Текущие правки будут заменены.')) return;
+            if (state.gistId) localStorage.removeItem('finpulse_daniil_local_edits_' + state.gistId);
+            if (EMBEDDED_SEED) {
+              state.data = structuredClone(EMBEDDED_SEED);
+              closeModal(); renderAll(); await saveData('База сброшена к стартовым данным');
+            } else {
+              location.reload();
+            }
+          };
+        }
+
+        const lo = document.getElementById('btnLogoutOwner');
+        if (lo) lo.onclick = () => {
+          localStorage.removeItem('finpulse_daniil_token');
+          localStorage.removeItem('finpulse_daniil_gist');
+          location.reload();
+        };
+      };
+
+      document.getElementById('btnAddFixed').onclick = () => {
+        openModal('Добавить обязательный расход', `
+          <div class="form-grid">
+            <div class="field"><label>Название</label><input class="input" id="fxName" placeholder="Связь / Интернет" /></div>
+            <div class="form-grid form-grid-2">
+              <div class="field"><label>Сумма в месяц (₽)</label><input type="number" class="input mono" id="fxAmt" placeholder="3000" /></div>
+              <div class="field"><label>День оплаты</label><input type="number" class="input mono" id="fxDay" value="1" /></div>
+            </div>
+            <button class="btn btn-primary" id="fxSave">Добавить</button>
+          </div>
+        `);
+        document.getElementById('fxSave').onclick = async () => {
+          const name = document.getElementById('fxName').value.trim();
+          const amount = Number(document.getElementById('fxAmt').value || 0);
+          if (!name || !amount) return;
+          state.data.fixedExpenses.push({ id: 'fx_' + Date.now(), name, amount, category: 'Обязательное', payDay: Number(document.getElementById('fxDay').value || 1) });
+          closeModal(); renderAll(); await saveData('Расход добавлен');
+        };
+      };
+
+      document.querySelectorAll('#expCatPills .pill').forEach(p => {
+        p.onclick = () => { state.selectedExpCat = p.dataset.cat; document.querySelectorAll('#expCatPills .pill').forEach(x => x.classList.toggle('active', x === p)); };
+      });
+
+      document.getElementById('btnSaveExpense').onclick = async () => {
+        if (!state.isOwner) return;
+        const amt = Number(document.getElementById('expAmount').value || 0);
+        if (!amt) return;
+        const title = document.getElementById('expTitle').value.trim() || state.selectedExpCat;
+        state.data.expensesLog.unshift({ id: 'ex_' + Date.now(), date: new Date().toISOString().slice(0, 10), amount: amt, title, category: state.selectedExpCat });
+        document.getElementById('expAmount').value = ''; document.getElementById('expTitle').value = '';
+        renderExpenses(); await saveData(`Трата ${fmt(amt)} записана`);
+      };
+
+      document.getElementById('btnExportCsv').onclick = () => {
+        const rows = [['Дата', 'Долг', 'Тип', 'Сумма', 'Комментарий']];
+        for (const p of (state.data.paymentsLog || [])) rows.push([p.date, p.debtName, p.type, p.amount, p.note || '']);
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = `finpulse-history-${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+      };
+    }
+
+    initCredentials();
+    bindEvents();
+    loadData();
+  </script>
+</body>
+</html>
