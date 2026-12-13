@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Антикризисный пакет Даниила — Выход 1 (353-ФЗ)</title>
+  <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+  <link href="https://fonts.bunny.net/css?family=unbounded:500,600,700|golos-text:400,500,600,700|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070B0A;
+      --surface: #0D1412;
+      --surface-2: #121C19;
+      --border: rgba(255,255,255,0.09);
+      --border-accent: rgba(16,185,129,0.35);
+      --text: #F2F7F5;
+      --muted: #8EA39B;
+      --mint: #34D399;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --sky: #38BDF8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.55;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 16px 80px; }
+    h1, h2, h3 { font-family: 'Unbounded', sans-serif; letter-spacing: -0.02em; margin-top: 0; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .hero {
+      background: linear-gradient(145deg, rgba(16,185,129,0.12), rgba(13,20,18,0.95));
+      border: 1px solid var(--border-accent);
+      border-radius: 20px; padding: 24px; margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.35); color: #FDA4AF;
+      margin-bottom: 12px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-k { font-size: 12px; color: var(--muted); }
+    .kpi-v { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--mint); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; margin-bottom: 18px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .step-tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--mint); margin-bottom: 4px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: 0.15s; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--mint); }
+    .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #052016; }
+    .btn-primary:hover { background: var(--mint); }
+    .copy-box {
+      background: #090F0D; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; white-space: pre-wrap; font-size: 13.5px; color: #DDE8E4;
+      margin: 10px 0 12px; line-height: 1.55;
+    }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+    @media (max-width: 640px) { .calc-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input[type="number"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #090F0D; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 15px;
+    }
+    .calc-res {
+      padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px;
+    }
+    .calc-res.ok { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4); color: var(--mint); }
+    .calc-res.warn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.4); color: #FCD34D; }
+    .note {
+      padding: 12px 14px; border-radius: 12px; font-size: 13px; color: var(--muted);
+      background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.22); margin-top: 10px;
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--emerald); color: #052016; font-weight: 700; padding: 10px 20px;
+      border-radius: 999px; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .timeline { display: grid; gap: 10px; }
+    .tl-item {
+      display: grid; grid-template-columns: 110px 1fr; gap: 12px;
+      padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    @media (max-width: 560px) { .tl-item { grid-template-columns: 1fr; } }
+    .tl-m { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--mint); font-size: 13px; }
+    @media print {
+      body { background: #fff; color: #111; }
+      .no-print { display: none !important; }
+      .card, .hero { border: 1px solid #ccc; background: #fff; color: #111; break-inside: avoid; }
+      .copy-box { background: #f9f9f9; color: #111; border: 1px solid #bbb; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">ДЕДЛАЙН: ОТПРАВИТЬ 14–16 ДЕКАБРЯ (СТРОГО ДО 17.12.2026)</div>
+      <h1 style="font-size:22px; margin-bottom:8px;">Антикризисный пакет Даниила — Выход 1</h1>
+      <p style="color:var(--muted); margin:0;">
+        Законные кредитные каникулы на 6 месяцев (ст. 6.1-2 ФЗ № 353-ФЗ) + отключение страховки Т-Банка + реструктуризация СберКарты + гашение пожара 292% и ФНС.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-k">Освободит на 6 мес (каникулы)</div><div class="kpi-v">+25 560 ₽/мес</div></div>
+        <div class="kpi"><div class="kpi-k">Отключение страховки КН 5.0</div><div class="kpi-v">+2 200–2 800 ₽/мес</div></div>
+        <div class="kpi"><div class="kpi-k">Пожар 292% + ФНС к закрытию</div><div class="kpi-v" style="color:var(--amber);">83 074 ₽</div></div>
+        <div class="kpi"><div class="kpi-k">Срок на ответ банка по закону</div><div class="kpi-v" style="color:var(--sky);">5 раб. дней</div></div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;" class="no-print">
+        <a class="btn" href="javascript:history.length>1?history.back():location.href='./'" style="text-decoration:none;">← Вернуться в пульт FinPulse</a>
+        <button class="btn btn-primary" onclick="window.print()">Распечатать / Сохранить всё в PDF</button>
+      </div>
+    </div>
+
+    <!-- CALCULATOR -->
+    <div class="card no-print">
+      <div class="step-tag">Шаг 1 • Проверка за 2 минуты</div>
+      <h2 style="font-size:17px; margin-bottom:8px;">Калькулятор права на законные каникулы (353-ФЗ)</h2>
+      <p style="color:var(--muted); font-size:13.5px; margin-top:0;">
+        Открой приложение <strong>«Мой налог» → Прочее → Справки → Справка о состоянии расчётов (доходах) КНД 1122036</strong> (скачай за 2025 и 2026 годы). Вбей 2 цифры ниже:
+      </p>
+      <div class="calc-grid">
+        <div>
+          <label>Сумма доходов за 2 последних месяца (окт + ноя 2026), ₽</label>
+          <input type="number" id="inc2" placeholder="Например: 80000" oninput="calcDrop()" />
+        </div>
+        <div>
+          <label>Сумма доходов за предыдущие 12 месяцев (окт 2025 – сен 2026), ₽</label>
+          <input type="number" id="inc12" placeholder="Например: 900000" oninput="calcDrop()" />
+        </div>
+      </div>
+      <div id="calcOut" class="calc-res">Введи две суммы из справок «Мой налог» — я сразу скажу, проходит ли законный 353-ФЗ или лучше отправлять План Б.</div>
+    </div>
+
+    <!-- DOC 1: T-BANK INSURANCE -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="step-tag">Шаг 2.1 • Чат Т-Банка (отправить ПЕРВЫМ)</div>
+          <h2 style="font-size:16px; margin:0;">Отключение страховки КН 5.0 и платных СМС</h2>
+        </div>
+        <button class="btn btn-primary no-print" onclick="copyText('txt_t_ins')">Скопировать в чат</button>
+      </div>
+      <div class="copy-box" id="txt_t_ins">Здравствуйте! Прошу проверить, подключена ли к моему кредиту наличными (Тарифный план КН 5.0, сумма 450 000 ₽) «Программа страховой защиты заёмщиков» или любые другие платные дополнительные услуги/подписки (в том числе платное СМС-оповещение по карте Платинум ••5009 за 99 ₽/мес).
+
+Если Программа страховой защиты подключена — прошу немедленно отключить её со следующего расчётного периода (согласно п. 2 Тарифного плана КН 5.0 участие в программе добровольное). Также прошу отключить платное оповещение об операциях по карте Платинум ••5009. Прошу подтвердить отключение и сообщить, на какую сумму уменьшится мой ежемесячный платёж.</div>
+    </div>
+
+    <!-- DOC 2: T-BANK HOLIDAYS -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="step-tag">Шаг 2.2 • Чат Т-Банка (прикрепить 2 PDF КНД 1122036)</div>
+          <h2 style="font-size:16px; margin:0;">Т-Банк: Кредитные каникулы 353-ФЗ (Кредит 450к + Платинум ••5009)</h2>
+        </div>
+        <button class="btn btn-primary no-print" onclick="copyText('txt_t_hol')">Скопировать для чата</button>
+      </div>
+      <div class="copy-box" id="txt_t_hol">Здравствуйте! Прошу зарегистрировать официальное требование о предоставлении льготного периода (кредитных каникул) сроком на 6 месяцев на основании ст. 6.1-2 Федерального закона № 353-ФЗ «О потребительском кредите (займе)» в связи со снижением моего среднемесячного дохода более чем на 30% за последние 2 месяца по сравнению со среднемесячным доходом за предыдущие 12 месяцев.
+
+Прошу предоставить кредитные каникулы сразу по двум продуктам, так как оба соответствуют лимитам закона:
+1. Кредит наличными (Тариф КН 5.0, первоначальная сумма 450 000 ₽ — в пределах лимита 450 000 ₽).
+2. Кредитная карта «Платинум» (••5009, Тариф ТП 7.141, кредитный лимит 68 000 ₽ — в пределах лимита 150 000 ₽).
+
+Прикладываю официальные справки о доходах самозанятого (форма КНД 1122036 из приложения «Мой налог» ФНС России). Прошу сообщить номер зарегистрированного обращения и подтвердить приостановку платежей с ближайшей даты (17.12.2026 и 19.12.2026).</div>
+      <div class="card-head" style="margin-top:14px; margin-bottom:6px;">
+        <div style="font-size:13px; font-weight:700; color:var(--amber);">План Б для Т-Банка (если падения на 30% в «Мой налог» нет):</div>
+        <button class="btn no-print" onclick="copyText('txt_t_planb')">Скопировать План Б</button>
+      </div>
+      <div class="copy-box" id="txt_t_planb">Здравствуйте! Я добросовестный клиент Т-Банка и хочу полностью исполнять свои обязательства, но сейчас попал в сложную финансовую ситуацию и временно не справляюсь с суммарной нагрузкой по кредиту наличными (19 360 ₽/мес) и карте Платинум ••5009 (4 700 ₽/мес, 61,9%). Прошу рассмотреть программу внутренней реструктуризации: объединение задолженности по карте Платинум (с её закрытием) и кредиту наличными в единый посильный график со снижением ежемесячного платежа, либо временное снижение платежа на 6 месяцев. Готов подтвердить ситуацию и оставаться на связи.</div>
+    </div>
+
+    <!-- DOC 3: ALFA -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="step-tag">Шаг 2.3 • Чат Альфа-Банка (2 отдельных сообщения)</div>
+          <h2 style="font-size:16px; margin:0;">Альфа-Банк: Каникулы на ••4515 + переговоры по «Деньгам под рукой»</h2>
+        </div>
+        <button class="btn btn-primary no-print" onclick="copyText('txt_a_hol')">Скопировать (каникулы ••4515)</button>
+      </div>
+      <div class="copy-box" id="txt_a_hol">Здравствуйте! Прошу зарегистрировать официальное требование о предоставлении кредитных каникул сроком на 6 месяцев по моей кредитной карте (••4515) на основании ст. 6.1-2 Федерального закона № 353-ФЗ в связи со снижением моего среднемесячного дохода более чем на 30% за последние 2 месяца. Лимит карты не превышает установленный законом порог 150 000 ₽.
+
+Прикладываю официальные справки о доходах самозанятого (форма КНД 1122036 из «Мой налог»). Прошу зарегистрировать обращение, сообщить его номер и приостановить обязательные платежи с ближайшей даты (21.12.2026).</div>
+      <div class="card-head" style="margin-top:14px; margin-bottom:6px;">
+        <div style="font-size:13px; font-weight:700; color:var(--rose);">Сообщение №2 в чат Альфы — по просрочке «Деньги под рукой» (61 948 ₽):</div>
+        <button class="btn no-print" onclick="copyText('txt_a_hand')">Скопировать (Деньги под рукой)</button>
+      </div>
+      <div class="copy-box" id="txt_a_hand">Здравствуйте! По услуге «Деньги под рукой» (общий долг 61 948 ₽, тело 49 088 ₽) у меня образовалась просрочка из-за резкого падения дохода. Я не скрываюсь и планирую полностью закрыть этот долг в приоритетном порядке в ближайшие 1–2 месяца.
+
+Прошу подсказать:
+1. Есть ли у банка программа индивидуального урегулирования / списания начисленных пеней (833,59 ₽) и остановки ежедневного начисления процентов (8 ₽/день за 1 000 ₽) при условии фиксации графика или единовременного погашения основного долга?
+2. Как правильно вносить частичные платежи, чтобы они в первую очередь гасили тело долга (49 088 ₽) и останавливали дальнейший рост процентов?</div>
+    </div>
+
+    <!-- DOC 4: SBER -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="step-tag">Шаг 2.4 • СберБанк Онлайн → Поиск «Реструктуризация» (строго до 31.12)</div>
+          <h2 style="font-size:16px; margin:0;">Сбербанк: Реструктуризация СберКарты ••1901 </h2>
+        </div>
+        <button class="btn btn-primary no-print" onclick="copyText('txt_sber')">Скопировать для Сбера</button>
+      </div>
+      <div class="copy-box" id="txt_sber">Здравствуйте! Я являюсь держателем Кредитной СберКарты МИР ТП-1001 (••1901, договор кредитной карты (номер из PDF), задолженность 318 180,07 ₽). В связи со снижением доходов и высокой суммарной долговой нагрузкой я временно не имею возможности вносить текущие обязательные платежи в полном объёме (15 820,79 ₽/мес), но намерен полностью и добросовестно исполнить обязательства перед банком.
+
+Прошу рассмотреть предоставление собственной программы реструктуризации Сбербанка: перевод задолженности по карте в фиксированный график платежей (с закрытием возобновляемого лимита) на максимальный срок и/или предоставление временного снижения ежемесячного платежа (отсрочки по основному долгу) на 6 месяцев. Прикладываю справки о доходах самозанятого (КНД 1122036).</div>
+      <div class="note">
+        <strong>Важно:</strong> В п. 20 твоего PDF-договора Сбера прописано взыскание по исполнительной надписи нотариуса (без суда). Подай заявку на реструктуризацию в СберБанк Онлайн <strong>до 31 декабря</strong>, чтобы не допустить просрочки.
+      </div>
+    </div>
+
+    <!-- DOC 5: PEOPLE -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="step-tag">Шаг 3 • Зара, Олег, Сапият, Артур</div>
+          <h2 style="font-size:16px; margin:0;">Честное сообщение людям о паузе на 3–6 месяцев</h2>
+        </div>
+        <button class="btn btn-primary no-print" onclick="copyText('txt_people')">Скопировать текст</button>
+      </div>
+      <div class="copy-box" id="txt_people">Привет, [Имя]! Пишу сам, потому что для меня важно быть с тобой максимально честным и не пропадать.
+
+Я полностью помню про долг ([Сумма] ₽) и обязательно верну всё до рубля. Сейчас я разобрал все свои финансы и понял, что у меня накопились очень дорогие банковские кредитки под 60% и просрочка под 292% годовых — проценты буквально съедают весь мой доход.
+
+Я уже составил чёткий пошаговый план и подаю на банковские каникулы, чтобы за ближайшие 3–6 месяцев закрыть самые грабительские проценты и выровнять ситуацию. Очень прошу тебя дать мне паузу на [3–4 месяца / полгода], пока я тушу банковские проценты — сразу после этого начну возвращать тебе деньги по понятному графику. Буду на связи и буду держать в курсе, как продвигается дело. Спасибо за понимание!</div>
+    </div>
+
+    <!-- 6-MONTH ROADMAP -->
+    <div class="card">
+      <div class="step-tag">Шаг 4 • План на 6 месяцев каникул</div>
+      <h2 style="font-size:17px; margin-bottom:12px;">Как использовать высвобожденные +25 560 ₽/мес</h2>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-m">Месяц 1–2</div><div><strong>100% свободных денег → Альфа «Деньги под рукой» (61 948 ₽, 292%).</strong> Закрываешь в ноль, снимаешь 68-дневную просрочку и останавливаешь утечку ~12 000 ₽/мес!</div></div>
+        <div class="tl-item"><div class="tl-m">Месяц 2–3</div><div><strong>Закрываешь ФНС (21 126 ₽).</strong> Полностью убираешь риск внезапного принудительного списания со всех счетов (инкассо).</div></div>
+        <div class="tl-item"><div class="tl-m">Месяц 3–5</div><div><strong>Добиваешь Альфа ••4515 (21 589 ₽, 58,99%) и режешь/закрываешь карту.</strong> Следом начинаешь бить в Т-Банк Платинум (61,9%).</div></div>
+        <div class="tl-item"><div class="tl-m">Месяц 5–6</div><div><strong>Выход на чистое рефинансирование:</strong> 0 открытых просрочек, закрыт ФНС и 292% пожар → подаёшь на объединение остатка в 1 комфортный кредит на 5 лет (~22–25к/мес вместо 41к+).</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано в буфер!</div>
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function copyText(id) {
+      const txt = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(txt).then(() => showToast('Текст скопирован! Вставляй в чат банка'));
+    }
+    function calcDrop() {
+      const i2 = Number(document.getElementById('inc2').value || 0);
+      const i12 = Number(document.getElementById('inc12').value || 0);
+      const out = document.getElementById('calcOut');
+      if (!i12) {
+        out.className = 'calc-res';
+        out.textContent = 'Введи сумму доходов за предыдущие 12 месяцев (окт 2025 – сен 2026).';
+        return;
+      }
+      const avg2 = i2 / 2;
+      const avg12 = i12 / 12;
+      const drop = ((avg12 - avg2) / avg12) * 100;
+      if (drop >= 30) {
+        out.className = 'calc-res ok';
+        out.textContent = `Падение дохода: −${drop.toFixed(1)}% (средний ${Math.round(avg2).toLocaleString('ru-RU')} ₽ vs ${Math.round(avg12).toLocaleString('ru-RU')} ₽). ЗАКОН 353-ФЗ ПРОХОДИТ НА 100%! Банки обязаны дать каникулы на 6 мес.`;
+      } else {
+        out.className = 'calc-res warn';
+        out.textContent = `Падение дохода: ${drop >= 0 ? '−' + drop.toFixed(1) : '+' + Math.abs(drop).toFixed(1)}% (нужно ≥30% для 353-ФЗ). Используй тексты «План Б» на внутреннюю реструктуризацию банков!`;
+      }
+    }
+  </script>
+</body>
+</html>
